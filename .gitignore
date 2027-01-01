@@ -1,0 +1,38 @@
+# Finder and local editors
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+
+# Xcode, XcodeGen and Swift Package Manager
+xcuserdata/
+*.xcuserstate
+DerivedData/
+TaskMgrCI.xcodeproj/
+.build/
+.swiftpm/
+*.xcresult/
+*.xcarchive/
+*.dSYM/
+
+# Local builds, packages, screenshots from test runs and backups
+/build/
+*.app/
+*.dmg
+*.dmg.sha256
+*.zip
+*.zip.sha256
+*.log
+
+# Local signing and configuration
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.key
+*.pem
+*.mobileprovision
+*.provisionprofile
+Local.xcconfig

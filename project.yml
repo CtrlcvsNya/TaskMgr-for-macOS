@@ -1,0 +1,37 @@
+# XcodeGen build for CI and Xcode versions that cannot open project.xcproj.
+name: TaskMgrCI
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  TaskMgrCore:
+    path: Packages/TaskMgrCore
+targets:
+  TaskMgr:
+    type: application
+    platform: macOS
+    sources:
+      - path: TaskMgr
+    dependencies:
+      - package: TaskMgrCore
+        product: TaskMgrCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ctrlcvsnya.TaskMgr
+        PRODUCT_NAME: TaskMgr
+        INFOPLIST_KEY_CFBundleDisplayName: TaskMgr
+        CURRENT_PROJECT_VERSION: 5
+        MARKETING_VERSION: 1.0.4
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "Task Manager asks System Events for your list of login items so it can show them on the Startup apps page."
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        CODE_SIGN_ENTITLEMENTS: TaskMgr/TaskMgr.entitlements
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SWIFT_VERSION: "5.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES

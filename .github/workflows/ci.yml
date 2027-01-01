@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Test TaskMgrCore
+        working-directory: Packages/TaskMgrCore
+        run: swift test
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build TaskMgr
+        run: |
+          xcodebuild build \
+            -project TaskMgrCI.xcodeproj \
+            -scheme TaskMgr \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO

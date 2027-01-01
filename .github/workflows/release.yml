@@ -1,0 +1,49 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build the app and attach a download to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Test TaskMgrCore
+        working-directory: Packages/TaskMgrCore
+        run: swift test
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project TaskMgrCI.xcodeproj \
+            -scheme TaskMgr \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package and verify universal app
+        run: scripts/package-release.sh build/Build/Products/Release/TaskMgr.app "$GITHUB_REF_NAME"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="build/release/TaskMgr-${GITHUB_REF_NAME#v}-Universal"
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            "$base.dmg" "$base.dmg.sha256" "$base.zip" "$base.zip.sha256" \
+            --title "TaskMgr for macOS $GITHUB_REF_NAME" --generate-notes
