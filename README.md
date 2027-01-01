@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="TaskMgr/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" height="128" alt="TaskMgr for macOS app icon">
+</p>
+
 # TaskMgr for macOS
 
 **The Task Manager you miss from Windows, now on macOS.**
