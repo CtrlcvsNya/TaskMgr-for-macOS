@@ -1,5 +1,7 @@
 # TaskMgr for macOS
 
+**The Task Manager you miss from Windows, now on macOS.**
+
 [English](README.md) · [技术说明](docs/ARCHITECTURE.md) · 由 **Ctrlcvs** 维护 · [MIT 许可证](LICENSE)
 
 TaskMgr for macOS 是一款原生 macOS 任务管理器，界面布局参考 Windows 任务管理器。你可以按资源占用找出繁忙的应用，查看每个逻辑处理器的负载，或跟踪磁盘和网络活动。

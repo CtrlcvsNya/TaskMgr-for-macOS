@@ -1,5 +1,7 @@
 # TaskMgr for macOS
 
+**The Task Manager you miss from Windows, now on macOS.**
+
 [简体中文](README.zh-CN.md) · [Technical notes](docs/ARCHITECTURE.md) · Maintained by **Ctrlcvs** · [MIT License](LICENSE)
 
 A native macOS task manager with a layout inspired by Windows Task Manager. Find the app using your CPU, check disk traffic or watch each logical processor update in real time.
