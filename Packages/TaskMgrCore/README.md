@@ -9,7 +9,7 @@
 | `ProcessSampler` and `ProcessSnapshot` | Read per-process CPU, memory and disk counters through libproc. |
 | `ProcessorSampler` | Calculate CPU usage for each logical processor. |
 | `CPUFrequencySampler` and `GPUTemperatureSampler` | Read supported Apple silicon counters with IOReport and AppleSMC. Availability depends on the chip and OS. |
-| `NettopParser` and `LaunchctlParser` | Parse output from macOS command-line tools. |
+| `NettopSnapshot`, `NettopParser` and `LaunchctlParser` | Parse macOS command output and calculate process network rates from cumulative counters. |
 | `BundlePath` and `ProcessClassifier` | Resolve app bundles and place processes into groups. |
 | `ProcessFormat`, `Format`, `HeatTier` and `StartupImpact` | Format measurements and classify activity levels. |
 | `taskmgr-sample` | Print the top 15 processes by CPU usage once a second. |

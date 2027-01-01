@@ -57,29 +57,60 @@ final class ProcessStore {
     // MARK: Data sources
 
     private let sampler = ProcessSampler()
-    private let netSampler = NetworkSampler()
+    @ObservationIgnored private var previousNetwork: NettopSnapshot?
     private let gpuSampler = GPUSampler()
     private let energySampler = EnergySampler()
     private let systemStats = SystemStats()
 
     // MARK: Sampling loop
 
-    /// Runs while the page is on screen; SwiftUI cancels it when the page disappears.
+    /// Runs while the window is open so App history can record on every page.
     func run() async {
-        netSampler.start()
         _ = await sampler.sample()   // prime the per-process deltas
         while !Task.isCancelled {
             guard await AppPrefs.shared.tick() else { continue }
             let snapshots = await sampler.sample()
             refresh(with: snapshots)
         }
-        netSampler.stop()
+    }
+
+    /// Network sampling has its own cadence so it never holds up CPU, memory or UI updates.
+    func runNetwork(every interval: TimeInterval?, history: AppHistoryStore) async {
+        guard let interval else {
+            updateNetwork(nil, history: history)
+            return
+        }
+        // Ignore a cached snapshot taken before a pause or before this window opened.
+        let earliest = previousNetwork == nil ? Date() : .distantPast
+        while !Task.isCancelled {
+            let snapshot = await NetworkSampler.shared.snapshot()
+            guard !Task.isCancelled else { return }
+            if let snapshot, snapshot.timestamp >= earliest {
+                updateNetwork(snapshot, history: history)
+            } else {
+                updateNetwork(nil, history: history)
+            }
+            try? await Task.sleep(for: .seconds(interval))
+        }
+    }
+
+    private func updateNetwork(_ snapshot: NettopSnapshot?, history: AppHistoryStore) {
+        // A quick page change can return the same shared snapshot twice.
+        if let snapshot, snapshot.timestamp == previousNetwork?.timestamp { return }
+        defer { previousNetwork = snapshot }
+        guard let snapshot, let previous = previousNetwork,
+              let delta = snapshot.change(since: previous) else {
+            networkBps = [:]
+            networkReady = false
+            return
+        }
+        networkBps = delta.rates
+        networkReady = true
+        history.recordNetwork(delta.bytes, since: previous.timestamp, groups: groups)
     }
 
     /// Pulls the latest reading from every secondary source and regroups the processes.
     private func refresh(with snapshots: [ProcessSnapshot]) {
-        networkBps = netSampler.rates()
-        networkReady = netSampler.hasData
         unresponsive = Responsiveness.unresponsivePids()
         if let s = systemStats.sample() { system = s }
         if let g = gpuSampler.sample() { gpuPct = g.perPid; gpuDevice = g.device; gpuReady = true }

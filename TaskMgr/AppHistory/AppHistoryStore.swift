@@ -21,9 +21,8 @@ enum AppHistorySort { case name, cpuTime, network, diskWritten, energy }
 
 /// Owns the usage history shown on the App history page.
 ///
-/// Once a second it reads the live `ProcessStore` and adds that second's CPU time, network traffic,
-/// disk writes and energy to each app's running totals. Totals are saved to Application Support every
-/// 30 seconds and when the app quits. Usage is only recorded while Task Manager is running.
+/// Each refresh accumulates CPU time, disk writes and energy. Network snapshots supply byte
+/// counts independently. Totals are saved every 30 refreshes and when the app quits.
 @Observable
 final class AppHistoryStore {
 
@@ -78,13 +77,25 @@ final class AppHistoryStore {
             usage.category = group.category.rawValue
             usage.iconPath = group.iconPath
             usage.cpuSeconds += group.cpu / 100 * logicalCores * seconds
-            usage.networkBytes += source.network(pids) * seconds
             usage.diskWrittenBytes += group.processes.reduce(0) { $0 + $1.diskWriteBytesPerSec } * seconds
             usage.joules += source.power(pids) * seconds
             usage.runningSeconds += seconds
             apps[group.id] = usage
         }
         dirty = true
+    }
+
+    /// Count each network delta once, even when the process table refreshes more frequently.
+    func recordNetwork(_ bytes: [Int32: Double], since baseline: Date, groups: [ProcessGroup]) {
+        guard baseline >= since, !bytes.isEmpty else { return }
+        for group in groups {
+            let moved = group.processes.reduce(0.0) { $0 + (bytes[$1.pid] ?? 0) }
+            guard moved > 0 else { continue }
+            let initial = AppUsage(id: group.id, name: group.name, category: group.category.rawValue,
+                                   iconPath: group.iconPath)
+            apps[group.id, default: initial].networkBytes += moved
+            dirty = true
+        }
     }
 
     // MARK: Display

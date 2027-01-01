@@ -2,80 +2,71 @@
 //  NetworkSampler.swift
 //  TaskMgr
 //
-//  Per-process network throughput from a long-lived `nettop` child process.
+//  Short, bounded network snapshots shared between Task Manager windows.
 //
 
 import Foundation
 import TaskMgrCore
 
-/// Per-process network throughput, read from one long-lived `nettop` process.
-///
-/// `nettop -P -d -L 0 -s 1` prints one CSV block per second with the bytes each process moved
-/// during that second. We parse the stream on a background thread and keep the latest block.
-nonisolated final class NetworkSampler: @unchecked Sendable {
-    private let lock = NSLock()
-    private var process: Process?
-    private var pending = Data()
-    private var parser = NettopParser()
+@MainActor
+final class NetworkSampler {
+    static let shared = NetworkSampler()
+    private var inFlight: Task<NettopSnapshot?, Never>?
+    private var latest: NettopSnapshot?
+    private var nextAttempt = ContinuousClock.now
+    private var retrySeconds = 8
 
-    func start() {
-        lock.lock(); defer { lock.unlock() }
-        guard process == nil else { return }
+    /// Page changes and additional windows must not start concurrent or back-to-back helpers.
+    func snapshot() async -> NettopSnapshot? {
+        guard !Task.isCancelled else { return nil }
+        if let inFlight { return await inFlight.value }
+        guard ContinuousClock.now >= nextAttempt else { return latest }
 
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/nettop")
-        p.arguments = ["-P", "-d", "-L", "0", "-s", "1", "-n", "-x", "-J", "bytes_in,bytes_out"]
+        let request = Task<NettopSnapshot?, Never> {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .utility).async {
+                    continuation.resume(returning: Self.readSnapshot())
+                }
+            }
+        }
+        inFlight = request
+        latest = await request.value
+        inFlight = nil
+        if latest != nil {
+            nextAttempt = .now + .seconds(2)
+            retrySeconds = 8
+        } else {
+            nextAttempt = .now + .seconds(retrySeconds)
+            retrySeconds = min(60, retrySeconds * 2)
+        }
+        return latest
+    }
+
+    /// Run on a worker queue. Drain stdout before waiting so a full pipe cannot block nettop.
+    nonisolated private static func readSnapshot() -> NettopSnapshot? {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/nettop")
+        process.arguments = ["-P", "-L", "1", "-c", "-n", "-x", "-J", "bytes_in,bytes_out"]
+        process.qualityOfService = .utility
         let pipe = Pipe()
-        p.standardOutput = pipe
-        p.standardError = FileHandle.nullDevice
-        p.standardInput = FileHandle.nullDevice
-        pipe.fileHandleForReading.readabilityHandler = { [weak self, weak p] handle in
-            let data = handle.availableData
-            if data.isEmpty { handle.readabilityHandler = nil; return }
-            if let p { self?.consume(data, from: p) }
-        }
+        process.standardOutput = pipe
+        process.standardError = FileHandle.nullDevice
+        process.standardInput = FileHandle.nullDevice
         do {
-            try p.run()
-            process = p
+            try process.run()
         } catch {
-            pipe.fileHandleForReading.readabilityHandler = nil
+            return nil
         }
-    }
 
-    func stop() {
-        lock.lock(); defer { lock.unlock() }
-        if let process, process.isRunning { process.terminate() }
-        process = nil
-        pending.removeAll()
-        parser.reset()
-    }
-
-    /// True once at least one complete, non-baseline sample has arrived.
-    var hasData: Bool {
-        lock.lock(); defer { lock.unlock() }
-        return parser.hasData
-    }
-
-    /// Bytes per second by pid, from the most recent sample.
-    func rates() -> [Int32: Double] {
-        lock.lock(); defer { lock.unlock() }
-        return parser.latest
-    }
-
-    // MARK: Parsing
-
-    /// Keep incomplete UTF-8 sequences across pipe reads and discard late output
-    /// from a previous helper after a stop/start.
-    private func consume(_ chunk: Data, from source: Process) {
-        lock.lock()
-        defer { lock.unlock() }
-        guard source === process else { return }
-        pending.append(chunk)
-        var start = pending.startIndex
-        while let end = pending[start...].firstIndex(of: 10) {
-            parser.handle(String(decoding: pending[start..<end], as: UTF8.self))
-            start = pending.index(after: end)
+        // A single snapshot normally takes a few milliseconds. Bound even a stuck helper.
+        let timeout = DispatchWorkItem {
+            if process.isRunning { kill(process.processIdentifier, SIGKILL) }
         }
-        pending.removeSubrange(..<start)
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 1, execute: timeout)
+        defer { timeout.cancel() }
+        let data = try? pipe.fileHandleForReading.readToEnd()
+        process.waitUntilExit()
+        guard process.terminationReason == .exit, process.terminationStatus == 0, let data, !data.isEmpty else { return nil }
+        return NettopSnapshot(String(decoding: data, as: UTF8.self))
     }
 }

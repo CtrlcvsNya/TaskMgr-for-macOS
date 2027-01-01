@@ -59,7 +59,7 @@ struct NettopColumns: Sendable {
     }
 }
 
-/// A new header closes the previous sample. Skip the initial cumulative baseline.
+/// Parser for callers that supply nettop delta streams. TaskMgr uses single snapshots.
 public struct NettopParser: Sendable {
     public private(set) var latest: [Int32: Double] = [:]
     public private(set) var blocksSeen = 0

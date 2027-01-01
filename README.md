@@ -29,6 +29,8 @@ Download `TaskMgr-<version>-Universal.dmg` from [GitHub Releases](https://github
 | Network | Download and upload rates scale automatically from bps through Kbps, Mbps, Gbps and Tbps. |
 | GPU | Check the model, available engine counters and memory usage. The temperature is the hottest valid GPU sensor reading on supported hardware. Allocated and in-use memory overlap. |
 
+**Per-process network usage** updates every 2 seconds when the Network column is visible in the active Processes or Users page, every 4 seconds at Low speed and every 8 seconds elsewhere. TaskMgr compares short snapshots, so brief connections between readings can be missed. Turn off **Settings → Network → Monitor per-process network usage** to stop per-app readings and network history. The Performance graph and machine-wide totals still update.
+
 ### Screenshots
 
 These previews use sample accounts and activity. See also the Details page in [light](docs/screenshots/details-light.png) or [dark](docs/screenshots/details-dark.png) mode.

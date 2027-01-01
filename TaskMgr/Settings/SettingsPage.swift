@@ -44,6 +44,12 @@ struct SettingsPage: View {
                 }
             }
 
+            Section("Network") {
+                Toggle("Monitor per-process network usage", isOn: $prefs.perProcessNetwork)
+                Text("Updates every 2–4 seconds while visible and every 8 seconds in the background. Turning this off also pauses network totals in App history. The Performance graph stays available.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section("Appearance") {
                 Picker("Theme", selection: $prefs.theme) {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
@@ -51,7 +57,7 @@ struct SettingsPage: View {
                 .pickerStyle(.segmented)
             }
 
-            Section("Other options") {
+            Section {
                 Toggle("Show full user names", isOn: $prefs.fullUserNames)
                 Toggle("Show history for all processes", isOn: Binding(
                     get: { prefs.historyAllProcesses },
@@ -60,6 +66,19 @@ struct SettingsPage: View {
                 LabeledContent("Optional columns") {
                     Button("Choose…") { showColumns = true }
                 }
+            } header: {
+                Text("Other options")
+            } footer: {
+                VStack(spacing: 3) {
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                        Text("Version \(version)")
+                    }
+                    Text("Maintained by Ctrlcvs · MIT License")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
             }
         }
         .formStyle(.grouped)

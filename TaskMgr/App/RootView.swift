@@ -6,9 +6,13 @@
 //
 
 import SwiftUI
+import AppKit
+import Combine
 
 /// Sidebar (Processes … Services, then Settings) plus the detail page for the current selection.
 struct RootView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var appIsActive = false
     @State private var selection: Page = AppPrefs.shared.startPage
     /// Lives here so the graphs keep their history while another page is showing.
     @State private var performance = PerformanceStore()
@@ -35,10 +39,31 @@ struct RootView: View {
         .toolbar {
             ToolbarItem(placement: .automatic) { Spacer() }
         }
-        .onAppear { AppPrefs.shared.applyAll() }
+        .onAppear {
+            AppPrefs.shared.applyAll()
+            appIsActive = NSApp.isActive
+        }
+        // A macOS scene can remain active while a different app has focus.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            appIsActive = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            appIsActive = false
+        }
         .task { await performance.run() }
         .task { await processes.run() }
+        .task(id: networkInterval) {
+            await processes.runNetwork(every: networkInterval, history: history)
+        }
         .task { await history.run(from: processes) }
+    }
+
+    /// The system-wide performance graph uses separate interface counters.
+    private var networkInterval: TimeInterval? {
+        let prefs = AppPrefs.shared
+        guard prefs.perProcessNetwork, let seconds = prefs.refresh.seconds else { return nil }
+        let visible = selection == .users || (selection == .processes && prefs.isVisible(.network))
+        return visible && appIsActive && scenePhase == .active ? max(2, seconds) : 8
     }
 
     @ViewBuilder

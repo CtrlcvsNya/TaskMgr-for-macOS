@@ -71,7 +71,7 @@ Follow the [build instructions](../README.md#build-from-source) or the [universa
    │                      ProcessStore.run()                    │
    │                                                            │
    │  TaskMgrCore.ProcessSampler ─► [ProcessSnapshot]  (CPU, memory, disk per pid)
-   │  NetworkSampler           ─► bytes/s per pid                │
+   │  NetworkSampler (separate) ─► bytes/s per pid               │
    │  GPUSampler               ─► GPU % per pid, device GPU %    │
    │  EnergySampler            ─► watts per pid                  │
    │  Responsiveness           ─► set of hung pids               │
@@ -85,7 +85,7 @@ Follow the [build instructions](../README.md#build-from-source) or the [universa
                  └─ store.headerTotals    ─► HeaderTotals ─► ProcessTableHeader
 ```
 
-`RootView` owns `ProcessStore`, `PerformanceStore` and `AppHistoryStore`. Their sampling tasks run across page changes. The refresh preference controls the sample interval. The first sample establishes a baseline for rates such as CPU, network and disk throughput.
+`RootView` owns `ProcessStore`, `PerformanceStore` and `AppHistoryStore`. Their sampling tasks run across page changes. The refresh preference controls the main sample interval. Per-process network sampling runs independently. The first sample establishes a baseline for rates such as CPU, network and disk throughput.
 
 `ProcessStore+Rows` filters, sorts and expands process groups for a `LazyVStack`. The process table header reads machine-wide totals separately. `PerformanceStore` maintains 60 samples per series. `AppHistoryStore` integrates rates over elapsed time to calculate cumulative usage.
 
@@ -94,7 +94,7 @@ Follow the [build instructions](../README.md#build-from-source) or the [universa
 | Column / value | Source | Notes |
 |---|---|---|
 | Per-process CPU, memory, disk | `TaskMgrCore.ProcessSampler` using `proc_pid_rusage` (`RUSAGE_INFO_V4`) | CPU is a share of the whole machine. Memory is the physical footprint. Disk is the read + write rate. |
-| Per-process network | `nettop -P -d -L 0 -s 1 -n -x -J bytes_in,bytes_out`, one long-lived child process | The first two blocks are discarded (empty block and cumulative baseline). |
+| Per-process network | `nettop -P -L 1 -c -n -x -J bytes_in,bytes_out` | Subtract cumulative counters for the same PID and name and divide by the measured interval. A decrease resets that direction. |
 | Per-process GPU | IORegistry: `IOAccelerator` children. `IOUserClientCreator` names the pid, `AppUsage.accumulatedGPUTime` is the counter | Percent of one GPU's time between two samples. |
 | Whole-GPU total | `PerformanceStatistics["Device Utilization %"]` | Falls back to the per-process sum (capped at 100%) if the driver doesn't report it. |
 | Per-process energy | `proc_pid_rusage` (`RUSAGE_INFO_V6`) `ri_energy_nj` | Converted to watts, then mapped to Very low / Low / Moderate / High / Very high (see `ProcessFormat.energyLevel`). |
@@ -127,6 +127,12 @@ Why the header totals don't sum the rows: per-process memory footprints overlap 
 
 The GPU page shows available engine counters, including renderer and tiler utilization, plus memory use. Allocated and in-use GPU memory can refer to the same allocations.
 
+### Per-process network sampling
+
+The active Processes or Users page requests a snapshot every 2 seconds when network rates are visible, or every 4 seconds at Low speed. Other pages, hidden columns and inactive windows use an 8-second interval for App history. Pausing updates or disabling per-process network monitoring stops new requests and clears the rate baseline.
+
+`NetworkSampler` shares one in-flight request across windows. It reads a single CSV block on a worker queue, limits the helper to one second and backs off for 8 to 60 seconds after failures. Each window compares distinct snapshots and starts a new baseline after a gap longer than 20 seconds. Short-lived sockets can disappear between snapshots, so per-app figures are estimates. System-wide graphs and header totals come directly from interface counters.
+
 ## How the Processes page works
 
 **Grouping** (`ProcessGrouping`). Each process's executable path is read with `proc_pidpath`. The outermost `.app` bundle in the path becomes the group, so helpers fold into their parent app.
@@ -149,7 +155,7 @@ The GPU page shows available engine counters, including renderer and tiler utili
 
 The table opens in name order. Click a column to sort, then click again to reverse the order. The ellipsis menu switches between apps and all processes.
 
-`AppHistoryStore` reads the live `ProcessStore` at the selected refresh interval and adds the interval’s CPU time (CPU share × logical cores), network bytes, disk writes and energy (watts × seconds) to each group's running totals. The totals are saved as JSON in `~/Library/Application Support/TaskMgr/app-history.json` every 30 samples and when the app quits. "Delete usage history" clears them and restarts the "since" date. The Energy impact column is the app's average power over the time it was running, mapped to the same five levels as the Processes page.
+`AppHistoryStore` reads the live `ProcessStore` at the selected refresh interval and adds the interval’s CPU time, disk writes and energy to each group’s running totals. Each network snapshot contributes its byte delta once, independently of the table refresh rate. The totals are saved as JSON in `~/Library/Application Support/TaskMgr/app-history.json` every 30 samples and when the app quits. "Delete usage history" clears them and restarts the "since" date. The Energy impact column is the app's average power over the time it was running, mapped to the same five levels as the Processes page.
 
 macOS has no system-wide usage log like Windows' App history, so TaskMgr only counts time while it is running. `ProcessStore` and `AppHistoryStore` live in `RootView` so recording continues on every page.
 
@@ -176,7 +182,7 @@ Disable and Enable run `launchctl disable|enable gui/<uid>/<label>` for launch a
 
 ## Conventions
 
-- **Concurrency.** The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (Swift 5 language mode), so types are main-actor-isolated by default. Code that must run on a background thread is marked `nonisolated` (for example `NetworkSampler`, `GPUSampler`, `SystemStats`), and `NetworkSampler` is `@unchecked Sendable` with its own lock.
+- **Concurrency.** The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` (Swift 5 language mode), so types are main-actor-isolated by default. The main actor coordinates shared network requests. A utility queue runs the blocking helper and parses its output in a nonisolated function. The resulting snapshot is a Sendable value.
 - **Files.** One main type per file, named after it. Extensions that add a distinct concern go in `Type+Concern.swift`. Every file starts with a short header saying what it is for.
 - **Views stay presentational.** Formatting lives in `ProcessFormat`, thresholds in `Heat`, widths in `ProcessColumn`, state in `ProcessStore`.
 - **No third-party dependencies.**

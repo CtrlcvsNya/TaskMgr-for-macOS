@@ -54,6 +54,7 @@ final class AppPrefs {
     var floatAbove: Bool { didSet { defaults.set(floatAbove, forKey: "floatAbove"); applyWindowLevel() } }
     var showInDock: Bool { didSet { defaults.set(showInDock, forKey: "showInDock"); applyDock() } }
     var keepInMenuBar: Bool { didSet { defaults.set(keepInMenuBar, forKey: "keepInMenuBar") } }
+    var perProcessNetwork: Bool { didSet { defaults.set(perProcessNetwork, forKey: "perProcessNetwork") } }
     var refresh: RefreshSpeed { didSet { defaults.set(refresh.rawValue, forKey: "refresh") } }
     var theme: ThemeChoice { didSet { defaults.set(theme.rawValue, forKey: "theme"); applyAppearance() } }
     var fullUserNames: Bool { didSet { defaults.set(fullUserNames, forKey: "fullUserNames") } }
@@ -67,6 +68,7 @@ final class AppPrefs {
         floatAbove = d.bool(forKey: "floatAbove")
         showInDock = d.object(forKey: "showInDock") as? Bool ?? true
         keepInMenuBar = d.object(forKey: "keepInMenuBar") as? Bool ?? true
+        perProcessNetwork = d.object(forKey: "perProcessNetwork") as? Bool ?? true
         refresh = RefreshSpeed(rawValue: d.string(forKey: "refresh") ?? "") ?? .normal
         theme = ThemeChoice(rawValue: d.string(forKey: "theme") ?? "") ?? .system
         fullUserNames = d.object(forKey: "fullUserNames") as? Bool ?? true

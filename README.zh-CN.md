@@ -29,6 +29,8 @@ TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任�
 | 网络 | 收发速率自动切换 bps、Kbps、Mbps、Gbps 和 Tbps。 |
 | GPU | 展示型号、可用的引擎计数器和显存用量。温度取受支持设备上 GPU 传感器的最高有效读数。已分配和使用中的内存有重叠。 |
 
+**逐进程网络统计** 在前台「进程」或「用户」页显示网络列时每 2 秒更新一次，低速模式下每 4 秒更新一次，其他情况下每 8 秒更新一次。两次采样间已结束的短连接可能无法计入。关闭 **Settings → Network → Monitor per-process network usage** 可停止逐进程统计和网络历史记录，性能页曲线及整机总网速仍正常更新。
+
 ### 界面预览
 
 截图使用示例账号和模拟活动数据。另可查看详细信息页的[浅色](docs/screenshots/details-light.png)和[深色](docs/screenshots/details-dark.png)版本。
