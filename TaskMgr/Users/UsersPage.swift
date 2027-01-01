@@ -45,31 +45,31 @@ struct UsersPage: View {
                 }
             }
         }
-        .taskCommandBar(.users, subtitle: "\(users.count) \(users.count == 1 ? "user" : "users")") {
+        .taskCommandBar(.users, subtitle: tr(users.count == 1 ? "%@ user" : "%@ users", String(users.count))) {
             let target = selectedTarget(in: users)
             Button { if let target { ProcessActions.confirmEnd(target) } } label: {
-                Label { Text("End task") } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                Label { Text(tr("End task")) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
             }
             .disabled(target == nil)
-            Button { UserSwitching.switchUser() } label: { Label("Switch user…", systemImage: "person.2.circle") }
+            Button { UserSwitching.switchUser() } label: { Label(tr("Switch user…"), systemImage: "person.2.circle") }
         }
         .onChange(of: query) { selection = nil }
-        .taskSearch(text: $query, prompt: "Search by user, app name or PID")
+        .taskSearch(text: $query, prompt: tr("Search by user, app name or PID"))
     }
 
     // MARK: Header
 
     private func header(_ totals: HeaderTotals) -> some View {
         HStack(spacing: 0) {
-            ResourceHeaderCell(title: "User", leading: 16, key: .name, sortKey: $sortKey)
-            ResourceHeaderCell(title: "Status", width: UserColumn.status, sortKey: $sortKey)
+            ResourceHeaderCell(title: tr("User"), leading: 16, key: .name, sortKey: $sortKey)
+            ResourceHeaderCell(title: tr("Status"), width: UserColumn.status, sortKey: $sortKey)
             ResourceHeaderCell(title: "CPU", total: ProcessFormat.percent(totals.cpu),
                                width: UserColumn.cpu, key: .cpu, sortKey: $sortKey)
-            ResourceHeaderCell(title: "Memory", total: ProcessFormat.percent(totals.memoryPercent),
+            ResourceHeaderCell(title: tr("Memory"), total: ProcessFormat.percent(totals.memoryPercent),
                                width: UserColumn.memory, key: .memory, sortKey: $sortKey)
-            ResourceHeaderCell(title: "Disk", total: ProcessFormat.disk(totals.disk),
+            ResourceHeaderCell(title: tr("Disk"), total: ProcessFormat.disk(totals.disk, suffix: tr("/s")),
                                width: UserColumn.disk, key: .disk, sortKey: $sortKey)
-            ResourceHeaderCell(title: "Network", total: totals.network.map(ProcessFormat.network) ?? "–",
+            ResourceHeaderCell(title: tr("Network"), total: totals.network.map(ProcessFormat.network) ?? "–",
                                width: UserColumn.network, key: .network, sortKey: $sortKey)
         }
     }
@@ -86,7 +86,8 @@ struct UsersPage: View {
                     .foregroundStyle(Color.secondary)
                     .frame(width: 10)
                 UserAvatar(uid: user.id)
-                Text("\(user.name) (\(user.processCount) processes)").fontWeight(.semibold).lineLimit(1)
+                let count = tr("%@ processes", String(user.processCount))
+                Text("\(user.name) (\(count))").fontWeight(.semibold).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.leading, 14)
@@ -140,7 +141,7 @@ struct UsersPage: View {
         ResourceCell(text: ProcessFormat.rowPercent(cpu), width: UserColumn.cpu, tier: Heat.tier(cpu, Heat.cpu))
         ResourceCell(text: ProcessFormat.memory(memory, asPercent: false, installed: store.physicalMemory),
                      width: UserColumn.memory, tier: Heat.tier(Double(memory) / 1e6, Heat.memoryMB))
-        ResourceCell(text: ProcessFormat.disk(disk), width: UserColumn.disk, tier: Heat.tier(disk / 1e6, Heat.diskMBps))
+        ResourceCell(text: ProcessFormat.disk(disk, suffix: tr("/s")), width: UserColumn.disk, tier: Heat.tier(disk / 1e6, Heat.diskMBps))
         ResourceCell(text: store.networkReady ? ProcessFormat.network(network) : "–", width: UserColumn.network,
                      tier: Heat.tier(network * 8 / 1e6, Heat.networkMbps), dim: !store.networkReady)
     }

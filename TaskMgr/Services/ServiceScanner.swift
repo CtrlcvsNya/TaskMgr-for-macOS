@@ -37,7 +37,7 @@ nonisolated enum ServiceScanner {
 
     /// Runs `action` on `service`. System jobs need an administrator password, so they go through the standard
     /// macOS prompt. Returns an error message, or `nil` on success.
-    static func perform(_ action: Action, on service: ServiceItem) -> String? {
+    static func perform(_ action: Action, on service: ServiceItem, strings: AppStrings) -> String? {
         let arguments: [String]
         switch action {
         case .start: arguments = ["kickstart", service.target]
@@ -61,7 +61,7 @@ nonisolated enum ServiceScanner {
             result = run("/bin/launchctl", arguments)
         }
         if result.status == 0 { return nil }
-        return result.output.isEmpty ? "launchctl failed (\(result.status))." : result.output
+        return result.output.isEmpty ? String(format: strings.text("launchctl failed (%@)."), String(result.status)) : result.output
     }
 
     // MARK: Descriptions

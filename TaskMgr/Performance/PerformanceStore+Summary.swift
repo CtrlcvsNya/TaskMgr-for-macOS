@@ -46,7 +46,7 @@ extension PerformanceStore {
         let used = latest?.memory.used ?? 0
         let usage = PerformanceFormat.usage(used, of: hardware.usableMemoryBytes)
         let subtitle = "\(usage) (\(PerformanceFormat.percent(memory.last ?? 0)))"
-        return DeviceSummary(name: "Memory", subtitle: subtitle, values: memory.values, maxValue: 100)
+        return DeviceSummary(name: tr("Memory"), subtitle: subtitle, values: memory.values, maxValue: 100)
     }
 
     private func diskSummary(_ id: String) -> DeviceSummary {
@@ -59,8 +59,9 @@ extension PerformanceStore {
 
     private var networkSummary: DeviceSummary {
         let combined = zip(netIn.values, netOut.values).map { $0 + $1 }
-        let subtitle = ProcessFormat.networkSummary(sent: netOut.last ?? 0, received: netIn.last ?? 0)
-        return DeviceSummary(name: network?.connectionType ?? "Network",
+        let subtitle = ProcessFormat.networkSummary(sent: netOut.last ?? 0, received: netIn.last ?? 0,
+                                                    sendLabel: tr("S:"), receiveLabel: tr("R:"))
+        return DeviceSummary(name: network.map { tr($0.connectionType) } ?? tr("Network"),
                              model: network?.networkName ?? network?.interface, subtitle: subtitle, values: combined,
                              maxValue: PerformanceFormat.networkMax(combined.max() ?? 0))
     }
@@ -68,12 +69,13 @@ extension PerformanceStore {
     private var gpuSummary: DeviceSummary {
         var subtitle = gpuUtilization
         if let gpuTemperature { subtitle += " (\(gpuTemperature))" }
-        return DeviceSummary(name: gpuTitle, model: gpuInfo.name, subtitle: subtitle,
+        return DeviceSummary(name: gpuTitle, model: gpuName, subtitle: subtitle,
                              values: gpu.values, maxValue: 100)
     }
 
     // MARK: Titles
 
+    var gpuName: String { gpuInfo.name == "Unknown GPU" ? tr("Unknown GPU") : gpuInfo.name }
     var gpuTitle: String { "GPU 0" }
     var gpuUtilization: String { gpuStats?.utilization.map(PerformanceFormat.percent) ?? "–" }
     var gpuTemperature: String? { gpuTemperatureCelsius.map { String(format: "%.0f °C", $0) } }
@@ -89,12 +91,12 @@ extension PerformanceStore {
     func diskTitle(_ disk: PhysicalDisk) -> String {
         let number = disks.firstIndex { $0.id == disk.id } ?? 0
         let names = disk.volumes.prefix(2).map(\.name).joined(separator: ", ")
-        return "Disk \(number) (\(names.isEmpty ? disk.id : names))"
+        return tr("Disk %@ (%@)", String(number), names.isEmpty ? disk.id : names)
     }
 
     /// "Wi-Fi (en0)", "Ethernet (en0)", or just "Network" with no adapter.
     var networkTitle: String {
-        guard let network else { return "Network" }
-        return "\(network.connectionType) (\(network.interface))"
+        guard let network else { return tr("Network") }
+        return "\(tr(network.connectionType)) (\(network.interface))"
     }
 }

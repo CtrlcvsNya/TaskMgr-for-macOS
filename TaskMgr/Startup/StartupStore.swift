@@ -32,9 +32,10 @@ final class StartupStore {
     func toggleSelected() async {
         guard let item = selected, let label = item.label else { return }
         let enable = !item.isEnabled
-        let error = await Task.detached { StartupScanner.setEnabled(enable, label: label) }.value
+        let strings = AppPrefs.shared.strings
+        let error = await Task.detached { StartupScanner.setEnabled(enable, label: label, strings: strings) }.value
         if let error {
-            ProcessActions.showError("Couldn’t \(enable ? "enable" : "disable") \(item.name)", error)
+            ProcessActions.showError(tr(enable ? "Couldn’t enable %@" : "Couldn’t disable %@", item.name), error)
         }
         await refresh()
     }
@@ -51,7 +52,7 @@ final class StartupStore {
     func rows(matching query: String, history: AppHistoryStore) -> [(item: StartupItem, impact: StartupImpact)] {
         let text = query.trimmingCharacters(in: .whitespaces)
         let rows = items
-            .filter { text.isEmpty || $0.name.localizedCaseInsensitiveContains(text) || $0.developer.localizedCaseInsensitiveContains(text) }
+            .filter { text.isEmpty || $0.name.localizedCaseInsensitiveContains(text) || $0.displayDeveloper.localizedCaseInsensitiveContains(text) }
             .map { (item: $0, impact: impact(of: $0, history: history)) }
         switch sortKey {
         case .name: return rows.sorted { $0.item.name.localizedStandardCompare($1.item.name) == .orderedAscending }

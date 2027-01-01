@@ -14,14 +14,14 @@ enum Page: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .processes: "Processes"
-        case .performance: "Performance"
-        case .appHistory: "App history"
-        case .startup: "Startup apps"
-        case .users: "Users"
-        case .details: "Details"
-        case .services: "Services"
-        case .settings: "Settings"
+        case .processes: tr("Processes")
+        case .performance: tr("Performance")
+        case .appHistory: tr("App history")
+        case .startup: tr("Startup apps")
+        case .users: tr("Users")
+        case .details: tr("Details")
+        case .services: tr("Services")
+        case .settings: tr("Settings")
         }
     }
 

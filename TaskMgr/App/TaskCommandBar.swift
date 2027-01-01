@@ -34,7 +34,7 @@ private struct TaskCommandBar<Actions: View>: View {
             Spacer(minLength: 4)
             if page != .settings {
                 Button { showRunSheet = true } label: {
-                    Label("Run new task", systemImage: "plus.rectangle")
+                    Label(tr("Run new task"), systemImage: "plus.rectangle")
                 }
                 Divider().frame(height: 18)
             }
@@ -51,7 +51,7 @@ private struct TaskCommandBar<Actions: View>: View {
         .sheet(isPresented: $showRunSheet) {
             RunTaskSheet { text, admin in
                 do { try ProcessActions.runTask(text, admin: admin) }
-                catch { ProcessActions.showError("Couldn’t run that task", error.localizedDescription) }
+                catch { ProcessActions.showError(tr("Couldn’t run that task"), error.localizedDescription) }
             }
         }
     }

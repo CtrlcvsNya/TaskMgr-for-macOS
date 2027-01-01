@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TaskMgrCore
 
 /// Preferences, saved as you change them.
 struct SettingsPage: View {
@@ -15,65 +16,81 @@ struct SettingsPage: View {
 
     var body: some View {
         Form {
-            Section("Default start page") {
-                Picker("Open Task Manager to", selection: $prefs.startPage) {
+            Section(tr("Default start page")) {
+                Picker(tr("Open Task Manager to"), selection: $prefs.startPage) {
                     ForEach(Page.allCases.filter { $0 != .settings }) { Text($0.title).tag($0) }
                 }
             }
 
-            Section("Window management") {
-                Toggle("Float above other windows", isOn: $prefs.floatAbove)
-                Toggle("Show Task Manager in the Dock", isOn: $prefs.showInDock)
-                Toggle("Keep running in the menu bar when the window is closed",
-                       isOn: Binding(get: { prefs.menuBarVisible }, set: { prefs.keepInMenuBar = $0 }))
-                    .disabled(!prefs.showInDock)
-            }
-
-            Section("Real-time update speed") {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Refresh interval")
-                        Spacer()
-                        Picker("Refresh interval", selection: $prefs.refresh) {
-                            ForEach(RefreshSpeed.allCases) { Text($0.title).tag($0) }
-                        }
-                        .pickerStyle(.segmented).labelsHidden().frame(width: 280)
-                    }
-                    Text("Normal samples once per second. High samples twice a second, Low every four seconds, and Paused stops sampling (App history stops recording too).")
-                        .font(.caption).foregroundStyle(.secondary)
+            Section(tr("Appearance")) {
+                Picker(tr("Language"), selection: $prefs.language) {
+                    Text(tr("Follow system")).tag(AppLanguage.system)
+                    Text(verbatim: "English").tag(AppLanguage.english)
+                    Text(verbatim: "简体中文").tag(AppLanguage.simplifiedChinese)
+                    Text(verbatim: "繁體中文").tag(AppLanguage.traditionalChinese)
                 }
-            }
-
-            Section("Network") {
-                Toggle("Monitor per-process network usage", isOn: $prefs.perProcessNetwork)
-                Text("Updates every 2–4 seconds while visible and every 8 seconds in the background. Turning this off also pauses network totals in App history. The Performance graph stays available.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-
-            Section("Appearance") {
-                Picker("Theme", selection: $prefs.theme) {
+                Picker(tr("Theme"), selection: $prefs.theme) {
                     ForEach(ThemeChoice.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
             }
 
+            Section(tr("Window management")) {
+                Toggle(tr("Float above other windows"), isOn: $prefs.floatAbove)
+                Toggle(tr("Show Task Manager in the Dock"), isOn: $prefs.showInDock)
+                Toggle(tr("Keep running in the menu bar when the window is closed"),
+                       isOn: Binding(get: { prefs.menuBarVisible }, set: { prefs.keepInMenuBar = $0 }))
+                    .disabled(!prefs.showInDock)
+            }
+
+            Section(tr("Real-time update speed")) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(tr("Refresh interval"))
+                        Spacer()
+                        Picker(tr("Refresh interval"), selection: $prefs.refresh) {
+                            ForEach(RefreshSpeed.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented).labelsHidden().frame(width: 280)
+                    }
+                    Text(tr("Normal samples once per second. High samples twice a second, Low every four seconds, and Paused stops sampling (App history stops recording too)."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
+            Section(tr("Network")) {
+                Toggle(tr("Monitor per-process network usage"), isOn: $prefs.perProcessNetwork)
+                Text(tr("Updates every 2–4 seconds while visible and every 8 seconds in the background. Turning this off also pauses network totals in App history. The Performance graph stays available."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             Section {
-                Toggle("Show full user names", isOn: $prefs.fullUserNames)
-                Toggle("Show history for all processes", isOn: Binding(
+                Toggle(tr("Show full user names"), isOn: $prefs.fullUserNames)
+                Toggle(tr("Show history for all processes"), isOn: Binding(
                     get: { prefs.historyAllProcesses },
                     set: { prefs.historyAllProcesses = $0; history.scope = $0 ? .all : .apps }))
-                Toggle("Confirm before ending a task", isOn: $prefs.confirmEnd)
-                LabeledContent("Optional columns") {
-                    Button("Choose…") { showColumns = true }
+                Toggle(tr("Confirm before ending a task"), isOn: $prefs.confirmEnd)
+                LabeledContent(tr("Optional columns")) {
+                    Button(tr("Choose…")) { showColumns = true }
                 }
             } header: {
-                Text("Other options")
+                Text(tr("Other options"))
             } footer: {
                 VStack(spacing: 3) {
                     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                        Text("Version \(version)")
+                        Text(tr("Version %@", version))
                     }
-                    Text("Maintained by Ctrlcvs · MIT License")
+                    Text(tr("Maintained by Ctrlcvs · MIT License"))
+                    Link(destination: URL(string: "https://github.com/CtrlcvsNya/TaskMgr-for-macOS")!) {
+                        HStack(spacing: 3) {
+                            Text(tr("GitHub project"))
+                            Image(systemName: "arrow.up.right").imageScale(.small)
+                                .accessibilityHidden(true)
+                        }
+                        .foregroundStyle(Color(light: 0x0067c0, dark: 0x60cdff))
+                    }
+                    .buttonStyle(.plain)
+                    .help("github.com/CtrlcvsNya/TaskMgr-for-macOS")
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -95,13 +112,13 @@ private struct ColumnChooser: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Optional columns").font(.headline)
-            Text("Choose the columns shown on the Processes page. Name, Status, CPU and Memory always show.")
+            Text(tr("Optional columns")).font(.headline)
+            Text(tr("Choose the columns shown on the Processes page. Name, Status, CPU and Memory always show."))
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(OptionalColumn.allCases) { column in
                 Toggle(column.title, isOn: Binding(get: { prefs.isVisible(column) }, set: { prefs.setVisible(column, $0) }))
             }
-            HStack { Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
+            HStack { Spacer(); Button(tr("Done")) { dismiss() }.keyboardShortcut(.defaultAction) }
         }
         .padding(20).frame(width: 340)
     }

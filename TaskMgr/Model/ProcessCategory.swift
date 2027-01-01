@@ -16,9 +16,9 @@ extension ProcessKind {
     /// Header text shown in the list.
     var title: String {
         switch self {
-        case .apps: "Apps"
-        case .background: "Background processes"
-        case .macOS: "macOS processes"
+        case .apps: tr("Apps")
+        case .background: tr("Background processes")
+        case .macOS: tr("macOS processes")
         }
     }
 }

@@ -14,15 +14,15 @@ enum UserSwitching {
     /// Locks the screen to the login window so another account can sign in, leaving this session running.
     static func switchUser() {
         guard FileManager.default.isExecutableFile(atPath: cgSession) else {
-            ProcessActions.showError("Couldn’t switch user",
-                                     "This version of macOS doesn’t include the tool Task Manager uses. Use the user menu in Control Center instead.")
+            ProcessActions.showError(tr("Couldn’t switch user"),
+                                     tr("This version of macOS doesn’t include the tool Task Manager uses. Use the user menu in Control Center instead."))
             return
         }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: cgSession)
         process.arguments = ["-suspend"]
         do { try process.run() } catch {
-            ProcessActions.showError("Couldn’t switch user", error.localizedDescription)
+            ProcessActions.showError(tr("Couldn’t switch user"), error.localizedDescription)
         }
     }
 }

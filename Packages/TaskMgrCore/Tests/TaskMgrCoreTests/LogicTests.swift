@@ -90,6 +90,13 @@ final class ProcessFormatTests: XCTestCase {
         XCTAssertEqual(ProcessFormat.networkSummary(sent: 125, received: 250_000), "S: 1.0 Kbps  R: 2.0 Mbps")
     }
 
+    func testLocalizedRateLabelsPreserveUnits() {
+        XCTAssertEqual(ProcessFormat.disk(1_000_000, suffix: "/秒"), "1.0 MB/秒")
+        XCTAssertEqual(ProcessFormat.networkSummary(sent: 125_000, received: 250_000,
+                                                    sendLabel: "发送:", receiveLabel: "接收:"),
+                       "发送: 1.0  接收: 2.0 Mbps")
+    }
+
     func testEnergyLevels() {
         XCTAssertEqual(ProcessFormat.energyLevel(watts: 0), 0)
         XCTAssertEqual(ProcessFormat.energyLevel(watts: 0.1), 1)

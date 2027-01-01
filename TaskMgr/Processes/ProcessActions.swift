@@ -38,7 +38,7 @@ enum ProcessActions {
         alert.alertStyle = .warning
         alert.messageText = title
         alert.informativeText = detail
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: tr("OK"))
         present(alert) { _ in }
     }
 
@@ -47,12 +47,12 @@ enum ProcessActions {
         guard AppPrefs.shared.confirmEnd else { end(target, force: force); return }
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = "Do you want to end “\(target.title)”?"
-        alert.informativeText = "Unsaved data in this process will be lost. Processes it started may also stop."
-        alert.addButton(withTitle: "End Task")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = tr("Do you want to end “%@”?", target.title)
+        alert.informativeText = tr("Unsaved data in this process will be lost. Processes it started may also stop.")
+        alert.addButton(withTitle: tr("End Task"))
+        alert.addButton(withTitle: tr("Cancel"))
         alert.showsSuppressionButton = true
-        alert.suppressionButton?.title = "Force quit (ends the process immediately)"
+        alert.suppressionButton?.title = tr("Force quit (ends the process immediately)")
         alert.suppressionButton?.state = force ? .on : .off
         present(alert) { response in
             guard response == .alertFirstButtonReturn else { return }
@@ -63,10 +63,10 @@ enum ProcessActions {
     /// Explains the trade-offs of Efficiency mode and calls `onConfirm` if the user accepts.
     static func confirmEfficiency(_ target: ProcessTarget, onConfirm: @escaping () -> Void) {
         let alert = NSAlert()
-        alert.messageText = "Turn on Efficiency mode for “\(target.title)”?"
-        alert.informativeText = "Efficiency mode lowers this process’s priority and limits its energy use. It can make the app slower or less responsive, and some apps may behave unexpectedly."
-        alert.addButton(withTitle: "Turn On Efficiency Mode")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = tr("Turn on Efficiency mode for “%@”?", target.title)
+        alert.informativeText = tr("Efficiency mode lowers this process’s priority and limits its energy use. It can make the app slower or less responsive, and some apps may behave unexpectedly.")
+        alert.addButton(withTitle: tr("Turn On Efficiency Mode"))
+        alert.addButton(withTitle: tr("Cancel"))
         present(alert) { response in
             if response == .alertFirstButtonReturn { onConfirm() }
         }
@@ -86,8 +86,8 @@ enum ProcessActions {
             for pid in target.pids where kill(pid, force ? SIGKILL : SIGTERM) != 0 { failed = true }
         }
         if failed {
-            showError("Couldn’t end “\(target.title)”",
-                      "macOS didn’t allow Task Manager to end it. Processes owned by the system or another user can’t be ended from here.")
+            showError(tr("Couldn’t end “%@”", target.title),
+                      tr("macOS didn’t allow Task Manager to end it. Processes owned by the system or another user can’t be ended from here."))
         }
     }
 
@@ -105,6 +105,7 @@ enum ProcessActions {
         let name = target.title.replacingOccurrences(of: "/", with: "-")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name)_sample_\(pid).txt")
 
+        let strings = AppPrefs.shared.strings
         Task.detached {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
@@ -119,7 +120,7 @@ enum ProcessActions {
                 process.waitUntilExit()
                 if process.terminationStatus != 0 {
                     let text = String(data: errors.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-                    failure = text.isEmpty ? "sample exited with status \(process.terminationStatus)." : text
+                    failure = text.isEmpty ? String(format: strings.text("sample exited with status %@."), String(process.terminationStatus)) : text
                 }
             } catch {
                 failure = error.localizedDescription
@@ -127,7 +128,7 @@ enum ProcessActions {
 
             let message = failure
             await MainActor.run {
-                if let message { showError("Couldn’t sample “\(target.title)”", message) }
+                if let message { showError(tr("Couldn’t sample “%@”", target.title), message) }
                 else { NSWorkspace.shared.open(url) }
             }
         }
@@ -158,7 +159,7 @@ enum ProcessActions {
             let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
             var error: NSDictionary?
             NSAppleScript(source: "do shell script \"\(escaped)\" with administrator privileges")?.executeAndReturnError(&error)
-            if let error { throw RunError(message: (error[NSAppleScript.errorMessage] as? String) ?? "The command failed.") }
+            if let error { throw RunError(message: (error[NSAppleScript.errorMessage] as? String) ?? tr("The command failed.")) }
             return
         }
         if FileManager.default.fileExists(atPath: expanded) {

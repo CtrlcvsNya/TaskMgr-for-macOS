@@ -21,8 +21,8 @@ struct TaskNavigation: View {
             }
             .buttonStyle(NavigationButtonStyle())
             .keyboardShortcut("s", modifiers: [.command, .control])
-            .accessibilityLabel(expanded ? "Collapse navigation" : "Expand navigation")
-            .help(expanded ? "Collapse navigation" : "Expand navigation")
+            .accessibilityLabel(expanded ? tr("Collapse navigation") : tr("Expand navigation"))
+            .help(expanded ? tr("Collapse navigation") : tr("Expand navigation"))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 4)
 

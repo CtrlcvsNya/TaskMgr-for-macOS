@@ -198,8 +198,8 @@ final class ProcessStore {
             if on { efficiency.insert(pid) } else { efficiency.remove(pid) }
         }
         if !failed.isEmpty {
-            ProcessActions.showError("Couldn’t change Efficiency mode for “\(target.title)”",
-                                     "macOS only lets Task Manager change processes that you own.")
+            ProcessActions.showError(tr("Couldn’t change Efficiency mode for “%@”", target.title),
+                                     tr("macOS only lets Task Manager change processes that you own."))
         }
     }
 }

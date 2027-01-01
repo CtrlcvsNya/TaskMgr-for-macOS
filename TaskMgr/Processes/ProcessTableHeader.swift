@@ -18,18 +18,18 @@ struct ProcessTableHeader: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            ResourceHeaderCell(title: "Name", leading: 16, key: .name, sortKey: $store.sortKey)
-            ResourceHeaderCell(title: "Status", width: ProcessColumn.status, sortKey: $store.sortKey)
+            ResourceHeaderCell(title: tr("Name"), leading: 16, key: .name, sortKey: $store.sortKey)
+            ResourceHeaderCell(title: tr("Status"), width: ProcessColumn.status, sortKey: $store.sortKey)
             ResourceHeaderCell(title: "CPU", total: ProcessFormat.percent(totals.cpu),
                                width: ProcessColumn.cpu, key: .cpu, sortKey: $store.sortKey)
-            ResourceHeaderCell(title: "Memory", total: ProcessFormat.percent(totals.memoryPercent),
+            ResourceHeaderCell(title: tr("Memory"), total: ProcessFormat.percent(totals.memoryPercent),
                                width: ProcessColumn.memory, key: .memory, sortKey: $store.sortKey)
             if AppPrefs.shared.isVisible(.disk) {
-                ResourceHeaderCell(title: "Disk", total: ProcessFormat.disk(totals.disk),
+                ResourceHeaderCell(title: tr("Disk"), total: ProcessFormat.disk(totals.disk, suffix: tr("/s")),
                                    width: ProcessColumn.disk, key: .disk, sortKey: $store.sortKey)
             }
             if AppPrefs.shared.isVisible(.network) {
-                ResourceHeaderCell(title: "Network", total: totals.network.map(ProcessFormat.network) ?? "–",
+                ResourceHeaderCell(title: tr("Network"), total: totals.network.map(ProcessFormat.network) ?? "–",
                                    width: ProcessColumn.network, key: .network, sortKey: $store.sortKey)
             }
             if AppPrefs.shared.isVisible(.gpu) {
@@ -37,7 +37,7 @@ struct ProcessTableHeader: View {
                                    width: ProcessColumn.gpu, key: .gpu, sortKey: $store.sortKey)
             }
             if AppPrefs.shared.isVisible(.energy) {
-                ResourceHeaderCell(title: "Energy impact", width: ProcessColumn.energy, key: .energy, sortKey: $store.sortKey)
+                ResourceHeaderCell(title: tr("Energy impact"), width: ProcessColumn.energy, key: .energy, sortKey: $store.sortKey)
             }
         }
     }

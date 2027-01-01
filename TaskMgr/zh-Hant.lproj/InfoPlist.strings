@@ -1,0 +1,4 @@
+"CFBundleName" = "工作管理員";
+"CFBundleDisplayName" = "工作管理員";
+"NSHumanReadableCopyright" = "由 Ctrlcvs 維護 · MIT 授權條款";
+"NSAppleEventsUsageDescription" = "工作管理員需要透過「系統事件」讀取登入項目，以便在「啟動應用程式」頁面顯示這些項目。";

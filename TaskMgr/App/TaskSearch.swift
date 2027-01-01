@@ -25,6 +25,16 @@ extension View {
     }
 }
 
+struct EmptySearchResults: View {
+    let query: String
+
+    var body: some View {
+        ContentUnavailableView(tr("No results for “%@”", query), systemImage: "magnifyingglass",
+                               description: Text(tr("Try a different search.")))
+            .frame(maxHeight: .infinity)
+    }
+}
+
 private struct TaskSearchField: View {
     @Binding var text: String
     let prompt: String
@@ -37,14 +47,14 @@ private struct TaskSearchField: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             }
             .keyboardShortcut("f", modifiers: .command)
-            .accessibilityLabel("Find")
+            .accessibilityLabel(tr("Find"))
             SearchEditor(text: $text, prompt: prompt, focused: $focused, focusRequest: focusRequest)
                 .frame(maxWidth: .infinity)
             if !text.isEmpty {
                 Button { text = ""; focusRequest += 1 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                 }
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel(tr("Clear search"))
             }
         }
         .font(.system(size: 13))
@@ -78,13 +88,15 @@ private struct SearchEditor: NSViewRepresentable {
         field.font = .systemFont(ofSize: 13)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
-        field.setAccessibilityLabel(prompt)
-        field.placeholderAttributedString = NSAttributedString(
-            string: prompt, attributes: [.foregroundColor: NSColor(PerformanceStyle.caption)])
         return field
     }
 
     func updateNSView(_ field: NSTextField, context: Context) {
+        if field.placeholderAttributedString?.string != prompt {
+            field.setAccessibilityLabel(prompt)
+            field.placeholderAttributedString = NSAttributedString(
+                string: prompt, attributes: [.foregroundColor: NSColor(PerformanceStyle.caption)])
+        }
         let request = context.coordinator.parent.focusRequest != focusRequest
         context.coordinator.parent = self
         if field.stringValue != text { field.stringValue = text }

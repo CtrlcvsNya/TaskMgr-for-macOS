@@ -21,21 +21,21 @@ struct RunTaskSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 40, height: 40)
-                Text("Create new task").font(.headline)
+                Text(tr("Create new task")).font(.headline)
             }
-            Text("Enter the path of an app, script or command and Task Manager will open it for you.")
+            Text(tr("Enter the path of an app, script or command and Task Manager will open it for you."))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
-                Text("Open:")
+                Text(tr("Open:"))
                 TextField("", text: $text).textFieldStyle(.roundedBorder)
-                Button("Browse…", action: browse)
+                Button(tr("Browse…"), action: browse)
             }
-            Toggle("Run with administrator privileges", isOn: $admin)
+            Toggle(tr("Run with administrator privileges"), isOn: $admin)
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("OK") { onRun(text, admin); dismiss() }
+                Button(tr("Cancel"), role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("OK")) { onRun(text, admin); dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canRun)
             }

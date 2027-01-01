@@ -12,8 +12,8 @@ enum PerformanceFormat {
     /// Use the logical ID from the sampler. Some machines only provide the ID.
     static func processorLabel(_ index: Int, type: String?) -> String {
         switch type {
-        case "P": "CPU \(index) · Performance core"
-        case "E": "CPU \(index) · Efficiency core"
+        case "P": tr("CPU %@ · Performance core", String(index))
+        case "E": tr("CPU %@ · Efficiency core", String(index))
         default: "CPU \(index)"
         }
     }
@@ -26,10 +26,10 @@ enum PerformanceFormat {
     /// Disk read and write rates in bytes per second.
     static func rate(_ bytesPerSecond: Double) -> String {
         switch bytesPerSecond {
-        case ..<1_000: "0 KB/s"
-        case ..<1_000_000: String(format: "%.0f KB/s", bytesPerSecond / 1e3)
-        case ..<1_000_000_000: String(format: "%.1f MB/s", bytesPerSecond / 1e6)
-        default: String(format: "%.1f GB/s", bytesPerSecond / 1e9)
+        case ..<1_000: "0 KB" + tr("/s")
+        case ..<1_000_000: String(format: "%.0f KB%@", bytesPerSecond / 1e3, tr("/s"))
+        case ..<1_000_000_000: String(format: "%.1f MB%@", bytesPerSecond / 1e6, tr("/s"))
+        default: String(format: "%.1f GB%@", bytesPerSecond / 1e9, tr("/s"))
         }
     }
 
@@ -82,11 +82,11 @@ enum PerformanceFormat {
     /// "Nominal", "Fair", "Serious" or "Critical".
     static func thermalState(_ state: ProcessInfo.ThermalState) -> String {
         switch state {
-        case .nominal: "Nominal"
-        case .fair: "Fair"
-        case .serious: "Serious"
-        case .critical: "Critical"
-        @unknown default: "Unknown"
+        case .nominal: tr("Nominal")
+        case .fair: tr("Fair")
+        case .serious: tr("Serious")
+        case .critical: tr("Critical")
+        @unknown default: tr("Unknown")
         }
     }
 }

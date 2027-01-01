@@ -29,7 +29,10 @@ struct DeviceCard: View {
                     if let model = summary.model {
                         Text(model)
                     }
-                    Text(summary.subtitle).monospacedDigit()
+                    Text(summary.subtitle)
+                        .monospacedDigit()
+                        .allowsTightening(true)
+                        .minimumScaleFactor(device == .network ? 0.75 : 0.85)
                 }
                 .font(.system(size: 13))
                 .foregroundStyle(PerformanceStyle.caption)

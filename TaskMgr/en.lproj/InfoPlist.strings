@@ -1,1 +1,4 @@
+"CFBundleName" = "Task Manager";
+"CFBundleDisplayName" = "Task Manager";
 "NSHumanReadableCopyright" = "Maintained by Ctrlcvs · MIT License";
+"NSAppleEventsUsageDescription" = "Task Manager asks System Events for your list of login items so it can show them on the Startup apps page.";

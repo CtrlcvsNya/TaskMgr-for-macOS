@@ -77,12 +77,12 @@ struct ProcessRowView: View {
             if row.unresponsive {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 9))
                     .foregroundStyle(Color.red)
-                Text("Not responding").font(.system(size: 12))
+                Text(tr("Not responding")).font(.system(size: 12))
                     .foregroundStyle(Color.red)
             } else if row.efficient {
                 Image(systemName: "leaf.fill").font(.system(size: 9))
                     .foregroundStyle(Color.green)
-                Text("Efficiency").font(.system(size: 12))
+                Text(tr("Efficiency")).font(.system(size: 12))
                     .foregroundStyle(Color.secondary)
             }
             Spacer(minLength: 0)
@@ -100,7 +100,7 @@ struct ProcessRowView: View {
         ResourceCell(text: ProcessFormat.memory(m.memory, asPercent: store.memoryAsPercent, installed: store.physicalMemory),
                      width: ProcessColumn.memory, tier: Heat.tier(Double(m.memory) / 1e6, Heat.memoryMB))
         if AppPrefs.shared.isVisible(.disk) {
-            ResourceCell(text: ProcessFormat.disk(m.disk), width: ProcessColumn.disk,
+            ResourceCell(text: ProcessFormat.disk(m.disk, suffix: tr("/s")), width: ProcessColumn.disk,
                          tier: Heat.tier(m.disk / 1e6, Heat.diskMBps))
         }
         if AppPrefs.shared.isVisible(.network) {
@@ -113,7 +113,7 @@ struct ProcessRowView: View {
         }
         if AppPrefs.shared.isVisible(.energy) {
             let level = store.energyReady ? ProcessFormat.energyLevel(watts: m.watts) : 0
-            ResourceCell(text: store.energyReady ? ProcessFormat.energyLabels[level] : "–", width: ProcessColumn.energy,
+            ResourceCell(text: store.energyReady ? tr(ProcessFormat.energyLabels[level]) : "–", width: ProcessColumn.energy,
                          tier: level, dim: !store.energyReady, alignment: .leading)
         }
     }

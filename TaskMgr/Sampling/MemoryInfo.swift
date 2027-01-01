@@ -11,7 +11,7 @@ nonisolated struct MemoryInfo: Sendable {
     let type: String?
     let manufacturer: String?
     let speed: String?
-    let slots: String?
+    let slots: (used: Int, total: Int)?
 
     /// Called once off the main thread. Apple silicon reports one bank, Intel may list DIMMs.
     static func read() -> MemoryInfo? {
@@ -36,6 +36,6 @@ nonisolated struct MemoryInfo: Sendable {
         }
         return MemoryInfo(type: common("dimm_type"), manufacturer: common("dimm_manufacturer"),
                           speed: common("dimm_speed"),
-                          slots: modules.isEmpty ? nil : "\(populated.count) of \(modules.count)")
+                          slots: modules.isEmpty ? nil : (populated.count, modules.count))
     }
 }

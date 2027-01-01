@@ -18,8 +18,8 @@ public enum ProcessFormat {
     }
 
     /// "1.2 MB/s", or "0 MB/s" when idle.
-    public static func disk(_ bytesPerSecond: Double) -> String {
-        bytesPerSecond < 50_000 ? "0 MB/s" : String(format: "%.1f MB/s", bytesPerSecond / 1e6)
+    public static func disk(_ bytesPerSecond: Double, suffix: String = "/s") -> String {
+        (bytesPerSecond < 50_000 ? "0 MB" : String(format: "%.1f MB", bytesPerSecond / 1e6)) + suffix
     }
 
     /// Network counters are bytes per second. Display decimal bit rates at a readable scale.
@@ -29,13 +29,14 @@ public enum ProcessFormat {
     }
 
     /// The device list shares one suffix when both directions have the same unit.
-    public static func networkSummary(sent: Double, received: Double) -> String {
+    public static func networkSummary(sent: Double, received: Double,
+                                      sendLabel: String = "S:", receiveLabel: String = "R:") -> String {
         let send = bitRate(sent), receive = bitRate(received)
         if send.unit == receive.unit || send.value == "0" || receive.value == "0" {
             let unit = receive.value == "0" ? send.unit : receive.unit
-            return "S: \(send.value)  R: \(receive.value) \(unit)"
+            return "\(sendLabel) \(send.value)  \(receiveLabel) \(receive.value) \(unit)"
         }
-        return "S: \(send.value) \(send.unit)  R: \(receive.value) \(receive.unit)"
+        return "\(sendLabel) \(send.value) \(send.unit)  \(receiveLabel) \(receive.value) \(receive.unit)"
     }
 
     private static func bitRate(_ bytesPerSecond: Double) -> (value: String, unit: String) {

@@ -37,30 +37,30 @@ struct ServicesPage: View {
                 }
             }
         }
-        .taskCommandBar(.services, subtitle: "\(rows.count) of \(store.items.count) services shown") {
+        .taskCommandBar(.services, subtitle: tr("%@ of %@ services shown", String(rows.count), String(store.items.count))) {
             let service = store.selected
             Button { Task { await store.perform(.start) } } label: {
-                Label { Text("Start") } icon: { Image(systemName: "play.square").foregroundStyle(Color.accentColor) }
+                Label { Text(tr("Start")) } icon: { Image(systemName: "play.square").foregroundStyle(Color.accentColor) }
             }
             .disabled(service == nil || service?.isRunning == true)
             Button { Task { await store.perform(.stop) } } label: {
-                Label { Text("Stop") } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                Label { Text(tr("Stop")) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
             }
             .disabled(service?.isRunning != true)
             Button { Task { await store.perform(.restart) } } label: {
-                Label("Restart", systemImage: "arrow.clockwise")
+                Label(tr("Restart"), systemImage: "arrow.clockwise")
             }
             .disabled(service == nil)
             Menu {
-                Picker("Domain", selection: Bindable(store).domain) {
+                Picker(tr("Domain"), selection: Bindable(store).domain) {
                     ForEach([ServiceDomainFilter.all, .system, .user], id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
             } label: {
-                Text("Domain: \(store.domain.title)")
+                Text(tr("Domain: %@", store.domain.title))
             }
         }
-        .taskSearch(text: $query, prompt: "Search by name, description or PID")
+        .taskSearch(text: $query, prompt: tr("Search by name, description or PID"))
         .task {
             while !Task.isCancelled {
                 await store.refresh()
@@ -73,11 +73,11 @@ struct ServicesPage: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            cell("Name", .name, nil, .leading, 16, minWidth: ServiceColumn.nameMin)
+            cell(tr("Name"), .name, nil, .leading, 16, minWidth: ServiceColumn.nameMin)
             cell("PID", .pid, ServiceColumn.pid, .trailing)
-            cell("Description", .description, nil, .leading, 8, minWidth: ServiceColumn.descriptionMin)
-            cell("Status", .status, ServiceColumn.status, .leading, 8)
-            cell("Domain", .domain, ServiceColumn.domain, .leading, 8)
+            cell(tr("Description"), .description, nil, .leading, 8, minWidth: ServiceColumn.descriptionMin)
+            cell(tr("Status"), .status, ServiceColumn.status, .leading, 8)
+            cell(tr("Domain"), .domain, ServiceColumn.domain, .leading, 8)
         }
         .frame(height: ServiceColumn.headerHeight)
     }
@@ -108,7 +108,7 @@ struct ServicesPage: View {
                 .frame(minWidth: ServiceColumn.nameMin, maxWidth: .infinity, alignment: .leading)
             text(row.pid.map(String.init) ?? "–", ServiceColumn.pid, .trailing, selected, secondary: true, trailingPad: 12)
             text(row.description, nil, .leading, selected, secondary: true, leadingPad: 8)
-            text(row.isRunning ? "Running" : "Stopped", ServiceColumn.status, .leading, selected, leadingPad: 8)
+            text(row.isRunning ? tr("Running") : tr("Stopped"), ServiceColumn.status, .leading, selected, leadingPad: 8)
             text(row.domain, ServiceColumn.domain, .leading, selected, secondary: true, leadingPad: 8)
         }
         .font(.system(size: 13))

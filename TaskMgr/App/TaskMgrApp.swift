@@ -12,6 +12,12 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppPrefs.shared.applyAll()
+        NotificationCenter.default.addObserver(self, selector: #selector(localeDidChange),
+                                               name: NSLocale.currentLocaleDidChangeNotification, object: nil)
+    }
+
+    @objc private func localeDidChange() {
+        AppPrefs.shared.systemLanguageDidChange()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -26,8 +32,9 @@ struct TaskMgrApp: App {
     @State private var prefs = AppPrefs.shared
 
     var body: some Scene {
-        WindowGroup("Task Manager", id: "main") {
+        WindowGroup(tr("Task Manager"), id: "main") {
             RootView()
+                .environment(\.locale, prefs.strings.locale)
                 .frame(minWidth: 1040, minHeight: 560)
         }
         .defaultSize(width: 1100, height: 700)
@@ -35,7 +42,7 @@ struct TaskMgrApp: App {
 
         MenuBarExtra("Task Manager", systemImage: "gauge.with.dots.needle.33percent",
                      isInserted: Binding(get: { prefs.menuBarVisible }, set: { _ in })) {
-            MenuBarContent()
+            MenuBarContent().environment(\.locale, prefs.strings.locale)
         }
     }
 }
@@ -45,7 +52,7 @@ private struct MenuBarContent: View {
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Button("Open Task Manager") {
+        Button(tr("Open Task Manager")) {
             if let window = NSApp.windows.first(where: { $0.canBecomeMain }) {
                 if window.isMiniaturized { window.deminiaturize(nil) }
                 window.makeKeyAndOrderFront(nil)
@@ -55,6 +62,6 @@ private struct MenuBarContent: View {
             NSApp.activate()
         }
         Divider()
-        Button("Quit Task Manager") { NSApp.terminate(nil) }.keyboardShortcut("q")
+        Button(tr("Quit Task Manager")) { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }

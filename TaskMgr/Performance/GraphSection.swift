@@ -32,16 +32,16 @@ struct GraphFrame<Plot: View>: View {
     @ViewBuilder let plot: () -> Plot
 
     private var timeLabel: String {
-        guard let interval = AppPrefs.shared.refresh.seconds else { return "Paused" }
+        guard let interval = AppPrefs.shared.refresh.seconds else { return tr("Paused") }
         let seconds = Int(Double(MetricHistory.capacity) * interval)
-        return seconds > 60 ? "\(seconds / 60) minutes" : "\(seconds) seconds"
+        return seconds > 60 ? tr("%@ minutes", String(seconds / 60)) : tr("%@ seconds", String(seconds))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 if timeInTitle {
-                    Text(AppPrefs.shared.refresh == .paused ? "\(title) · Paused" : "\(title) over \(timeLabel)")
+                    Text(AppPrefs.shared.refresh == .paused ? tr("%@ · Paused", title) : tr("%@ over %@", title, timeLabel))
                 } else {
                     Text(title)
                 }

@@ -20,9 +20,9 @@ nonisolated enum StartupScanner {
 
     /// Switches a launch agent on or off for the next login, via launchd's per-user override database.
     /// - Returns: An error message, or `nil` on success.
-    static func setEnabled(_ enabled: Bool, label: String) -> String? {
+    static func setEnabled(_ enabled: Bool, label: String, strings: AppStrings) -> String? {
         let result = run("/bin/launchctl", [enabled ? "enable" : "disable", "gui/\(getuid())/\(label)"])
-        return result.status == 0 ? nil : (result.output.isEmpty ? "launchctl failed (\(result.status))." : result.output)
+        return result.status == 0 ? nil : (result.output.isEmpty ? String(format: strings.text("launchctl failed (%@)."), String(result.status)) : result.output)
     }
 
     // MARK: Launch agents

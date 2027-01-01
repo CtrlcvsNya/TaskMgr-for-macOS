@@ -28,9 +28,12 @@ struct StartupPage: View {
 
         VStack(spacing: 0) {
             HStack {
-                Text("Items that open when you log in.")
+                Text(tr("Items that open when you log in."))
                 Spacer()
-                Text("Last restart: **\(Self.lastRestart)**")
+                HStack(spacing: 4) {
+                    Text(tr("Last restart:"))
+                    Text(Self.lastRestart).bold()
+                }
             }
             .font(.system(size: 12))
             .foregroundStyle(.secondary)
@@ -40,11 +43,11 @@ struct StartupPage: View {
             header
             Divider()
             if rows.isEmpty && store.loaded && !query.isEmpty {
-                ContentUnavailableView.search(text: query).frame(maxHeight: .infinity)
+                EmptySearchResults(query: query)
             } else if rows.isEmpty {
-                ContentUnavailableView(store.loaded ? "No startup items" : "Looking for startup items…",
+                ContentUnavailableView(store.loaded ? tr("No startup items") : tr("Looking for startup items…"),
                                        systemImage: "power",
-                                       description: Text(store.loaded ? "Nothing is set to open when you log in." : ""))
+                                       description: Text(store.loaded ? tr("Nothing is set to open when you log in.") : ""))
                     .frame(maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -55,7 +58,7 @@ struct StartupPage: View {
             }
             if !rows.isEmpty {
                 Divider()
-                Text("Launch agents can be disabled here and take effect at your next login. Login items are managed in System Settings ▸ General ▸ Login Items.")
+                Text(tr("Launch agents can be disabled here and take effect at your next login. Login items are managed in System Settings ▸ General ▸ Login Items."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -65,17 +68,17 @@ struct StartupPage: View {
         }
         .taskCommandBar(.startup) {
             Button { Task { await store.toggleSelected() } } label: {
-                Label(store.selected?.isEnabled == false ? "Enable" : "Disable",
+                Label(store.selected?.isEnabled == false ? tr("Enable") : tr("Disable"),
                       systemImage: store.selected?.isEnabled == false ? "checkmark.circle" : "nosign")
             }
             .disabled(store.selected?.canToggle != true)
-            .help(store.selected.map { $0.canToggle ? "" : "Login items are managed in System Settings." } ?? "")
+            .help(store.selected.map { $0.canToggle ? "" : tr("Login items are managed in System Settings.") } ?? "")
             Button {
                 if let path = store.selected?.targetPath ?? store.selected?.plistPath { ProcessActions.reveal(path) }
-            } label: { Label("Show in Finder", systemImage: "folder") }
+            } label: { Label(tr("Show in Finder"), systemImage: "folder") }
             .disabled(store.selected == nil)
         }
-        .taskSearch(text: $query, prompt: "Search by name or developer")
+        .taskSearch(text: $query, prompt: tr("Search by name or developer"))
         .task {
             while !Task.isCancelled {
                 await store.refresh()
@@ -88,11 +91,11 @@ struct StartupPage: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            headerCell("Name", key: .name, width: nil, leading: 16)
-            headerCell("Developer", key: nil, width: StartupColumn.developer, leading: 8)
-            headerCell("Status", key: .status, width: StartupColumn.status, leading: 8)
-            headerCell("Startup impact", key: .impact, width: StartupColumn.impact, leading: 8)
-            headerCell("Type", key: nil, width: StartupColumn.type, leading: 8)
+            headerCell(tr("Name"), key: .name, width: nil, leading: 16)
+            headerCell(tr("Developer"), key: nil, width: StartupColumn.developer, leading: 8)
+            headerCell(tr("Status"), key: .status, width: StartupColumn.status, leading: 8)
+            headerCell(tr("Startup impact"), key: .impact, width: StartupColumn.impact, leading: 8)
+            headerCell(tr("Type"), key: nil, width: StartupColumn.type, leading: 8)
         }
         .frame(height: 28)
     }
@@ -118,13 +121,13 @@ struct StartupPage: View {
             AppNameCell(name: item.name, iconPath: item.targetPath)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(item.developer).foregroundStyle(secondary).lineLimit(1)
+            Text(item.displayDeveloper).foregroundStyle(secondary).lineLimit(1)
                 .padding(.leading, 8).frame(width: StartupColumn.developer, alignment: .leading)
-            Text(item.isEnabled ? "Enabled" : "Disabled").foregroundStyle(secondary)
+            Text(item.isEnabled ? tr("Enabled") : tr("Disabled")).foregroundStyle(secondary)
                 .padding(.leading, 8).frame(width: StartupColumn.status, alignment: .leading)
-            Text(impact.label).fontWeight(impact == .high ? .medium : .regular)
+            Text(tr(impact.label)).fontWeight(impact == .high ? .medium : .regular)
                 .padding(.leading, 8).frame(width: StartupColumn.impact, alignment: .leading)
-            Text(item.kind.rawValue).foregroundStyle(secondary)
+            Text(tr(item.kind.rawValue)).foregroundStyle(secondary)
                 .padding(.leading, 8).frame(width: StartupColumn.type, alignment: .leading)
         }
         .font(.system(size: 13))
@@ -138,6 +141,6 @@ struct StartupPage: View {
     /// "6 Nov, 09:12", from the kernel's boot time.
     private static var lastRestart: String {
         let boot = Date().addingTimeInterval(-(Sysctl.uptime() ?? 0))
-        return boot.formatted(.dateTime.day().month(.abbreviated).hour().minute())
+        return boot.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppPrefs.shared.strings.locale))
     }
 }

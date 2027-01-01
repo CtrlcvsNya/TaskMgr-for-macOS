@@ -4,13 +4,15 @@
 
 A native macOS task manager with a layout inspired by Windows Task Manager. Find the app using your CPU, check disk traffic or watch each logical processor update in real time.
 
-**macOS 14+** · Apple silicon and Intel · SwiftUI · English interface
+**macOS 14+** · Apple silicon and Intel · SwiftUI · English, 简体中文, 繁體中文
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/performance-dark.png"><img src="docs/screenshots/performance-light.png" alt="CPU graphs for each logical processor and live device summaries"></picture>
 
 ## Install
 
 Download `TaskMgr-<version>-Universal.dmg` from [GitHub Releases](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases). Open the disk image and drag `TaskMgr.app` into **Applications**. The app is signed ad hoc and has not been notarized by Apple. macOS may block the first launch. You can also [build from source](#build-from-source).
+
+TaskMgr follows the system language by default and uses English for unsupported languages. Go to **Settings → Appearance → Language** to switch immediately. The choice is saved. The **GitHub project** link at the bottom of Settings opens [this repository](https://github.com/CtrlcvsNya/TaskMgr-for-macOS).
 
 ## Explore the app
 

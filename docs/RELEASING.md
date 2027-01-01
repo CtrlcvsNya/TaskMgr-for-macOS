@@ -6,7 +6,7 @@ The [CI workflow](../.github/workflows/ci.yml) tests TaskMgrCore and builds the 
 
 1. Set the same `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in [project.yml](../project.yml) and [project.xcproj](../TaskMgr.xcodeproj/project.xcproj). Use three numeric components for the marketing version.
 2. Run the tests and make a local package. Check both appearances, performance graphs, process search and startup permissions on a Mac. Keep private data out of screenshots.
-3. Use a tag matching the marketing version, such as `v1.0.5` for `1.0.5`. The packaging script rejects mismatched tags.
+3. Use a tag matching the marketing version, such as `v1.0.6` for `1.0.6`. The packaging script rejects mismatched tags.
 
 ## Local build
 

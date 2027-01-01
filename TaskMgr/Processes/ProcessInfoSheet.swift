@@ -24,11 +24,11 @@ struct ProcessInfoSheet: View {
     private var rows: [(String, String)] {
         let bundle = self.bundle
         var r: [(String, String)] = []
-        r.append(("Kind", target.appBundlePath != nil ? "Application" : "Process"))
-        if let id = bundle?.bundleIdentifier { r.append(("Bundle ID", id)) }
-        if let v = bundle?.infoDictionary?["CFBundleShortVersionString"] as? String { r.append(("Version", v)) }
-        if let p = target.revealPath, !p.isEmpty { r.append(("Path", p)) }
-        r.append((target.pids.count == 1 ? "PID" : "PIDs (\(target.pids.count))",
+        r.append((tr("Kind"), target.appBundlePath != nil ? tr("Application") : tr("Process")))
+        if let id = bundle?.bundleIdentifier { r.append((tr("Bundle ID"), id)) }
+        if let v = bundle?.infoDictionary?["CFBundleShortVersionString"] as? String { r.append((tr("Version"), v)) }
+        if let p = target.revealPath, !p.isEmpty { r.append((tr("Path"), p)) }
+        r.append((target.pids.count == 1 ? "PID" : tr("PIDs (%@)", String(target.pids.count)),
                   target.sortedPIDs.prefix(12).map(String.init).joined(separator: ", ")
                   + (target.pids.count > 12 ? " …" : "")))
         return r
@@ -52,7 +52,7 @@ struct ProcessInfoSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(tr("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)

@@ -41,29 +41,29 @@ struct ProcessesPage: View {
                 }
             }
         }
-        .taskCommandBar(.processes, subtitle: "\(totals.processCount) processes") {
+        .taskCommandBar(.processes, subtitle: tr("%@ processes", String(totals.processCount))) {
             let target = store.target(for: store.selection)
             Button { if let target { ProcessActions.confirmEnd(target) } } label: {
-                Label { Text("End task") } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                Label { Text(tr("End task")) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
             }
             .disabled(target == nil)
             .keyboardShortcut(.delete, modifiers: .command)
             Button { if let target { store.toggleEfficiency(target) } } label: {
-                Label { Text("Efficiency mode") } icon: { Image(systemName: "leaf").foregroundStyle(.green) }
+                Label { Text(tr("Efficiency mode")) } icon: { Image(systemName: "leaf").foregroundStyle(.green) }
             }
             .disabled(target == nil)
             Menu {
-                Button("Expand All") { store.expandAll() }
-                Button("Collapse All") { store.collapseAll() }
+                Button(tr("Expand All")) { store.expandAll() }
+                Button(tr("Collapse All")) { store.collapseAll() }
             } label: {
                 Image(systemName: "ellipsis").frame(width: 24, height: 24)
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .accessibilityLabel("More options")
+            .accessibilityLabel(tr("More options"))
         }
-        .taskSearch(text: $query, prompt: "Search by name, publisher or PID")
+        .taskSearch(text: $query, prompt: tr("Search by name, publisher or PID"))
         .task(id: paths) { await store.loadPublishers(for: paths) }
         .onChange(of: query) { store.selection = nil }
         .sheet(item: $infoTarget) { ProcessInfoSheet(target: $0) }

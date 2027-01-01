@@ -34,7 +34,7 @@ struct RootView: View {
                     .strokeBorder(Color.primary.opacity(0.09)).allowsHitTesting(false))
         }
         .background(Color(light: 0xf3f3f3, dark: 0x202020))
-        .navigationTitle("Task Manager")
+        .navigationTitle(tr("Task Manager"))
         // Keep the window toolbar in place when the selected page has no search field.
         .toolbar {
             ToolbarItem(placement: .automatic) { Spacer() }

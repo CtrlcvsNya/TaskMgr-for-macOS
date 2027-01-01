@@ -40,14 +40,14 @@ struct PerformancePage: View {
         .taskCommandBar(.performance) {
             Menu {
                 if current == .cpu {
-                    Picker("Change graph to", selection: $perProcessor) {
-                        Text("Overall utilization").tag(false)
-                        Text("Logical processors").tag(true)
+                    Picker(tr("Change graph to"), selection: $perProcessor) {
+                        Text(tr("Overall utilization")).tag(false)
+                        Text(tr("Logical processors")).tag(true)
                     }
-                    Toggle("Show kernel times", isOn: $showKernelTimes)
+                    Toggle(tr("Show kernel times"), isOn: $showKernelTimes)
                     Divider()
                 }
-                Picker("Real-time update speed", selection: Bindable(AppPrefs.shared).refresh) {
+                Picker(tr("Real-time update speed"), selection: Bindable(AppPrefs.shared).refresh) {
                     ForEach(RefreshSpeed.allCases) { Text($0.title).tag($0) }
                 }
             } label: {
@@ -56,7 +56,7 @@ struct PerformancePage: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .accessibilityLabel("More options")
+            .accessibilityLabel(tr("More options"))
         }
     }
 

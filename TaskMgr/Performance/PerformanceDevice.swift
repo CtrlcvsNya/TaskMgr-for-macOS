@@ -27,13 +27,13 @@ enum PerformanceDevice: Hashable, Identifiable {
         case .cpu:
             let hardware = HardwareInfo.current
             if let p = hardware.performanceCores, let e = hardware.efficiencyCores, e > 0, p > 0 {
-                return "Average utilization across \(p) performance cores and \(e) efficiency cores."
+                return tr("Average utilization across %@ performance cores and %@ efficiency cores.", String(p), String(e))
             }
-            return "Average utilization across all logical processors."
-        case .memory: return "RAM used by apps and macOS, including compressed memory."
-        case .disk: return "Percentage of time the disk spends reading or writing data."
-        case .network: return "S is the upload rate and R is the download rate. The graph combines both."
-        case .gpu: return "Percentage of time the GPU spends processing graphics and compute tasks."
+            return tr("Average utilization across all logical processors.")
+        case .memory: return tr("RAM used by apps and macOS, including compressed memory.")
+        case .disk: return tr("Percentage of time the disk spends reading or writing data.")
+        case .network: return tr("S is the upload rate and R is the download rate. The graph combines both.")
+        case .gpu: return tr("Percentage of time the GPU spends processing graphics and compute tasks.")
         }
     }
 

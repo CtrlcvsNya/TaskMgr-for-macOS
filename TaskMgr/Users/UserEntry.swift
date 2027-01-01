@@ -60,12 +60,12 @@ struct UserEntry: Identifiable {
     }
 
     private static func displayName(_ uid: uid_t) -> String {
-        if uid == 0 { return "System" }
+        if uid == 0 { return tr("System") }
         return UserNames.display(uid)
     }
 
     private static func status(_ uid: uid_t, console: uid_t) -> String {
-        if uid == 0 { return "System" }
-        return uid == console ? "Active" : "Signed in"
+        if uid == 0 { return tr("System") }
+        return uid == console ? tr("Active") : tr("Signed in")
     }
 }

@@ -30,10 +30,10 @@ struct AppHistoryPage: View {
             header
             Divider()
             if rows.isEmpty && !query.isEmpty {
-                ContentUnavailableView.search(text: query).frame(maxHeight: .infinity)
+                EmptySearchResults(query: query)
             } else if rows.isEmpty {
-                ContentUnavailableView("No usage recorded yet", systemImage: "clock.arrow.circlepath",
-                                       description: Text("Leave Task Manager running to record CPU, network and disk usage."))
+                ContentUnavailableView(tr("No usage recorded yet"), systemImage: "clock.arrow.circlepath",
+                                       description: Text(tr("Leave Task Manager running to record CPU, network and disk usage.")))
                     .frame(maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -45,8 +45,8 @@ struct AppHistoryPage: View {
         }
         .taskCommandBar(.appHistory) {
             Menu {
-                Picker("Show", selection: Bindable(store).scope) {
-                    ForEach(AppHistoryScope.allCases) { Text($0.rawValue).tag($0) }
+                Picker(tr("Show"), selection: Bindable(store).scope) {
+                    ForEach(AppHistoryScope.allCases) { Text(tr($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.inline)
             } label: {
@@ -55,27 +55,28 @@ struct AppHistoryPage: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .accessibilityLabel("History options")
-            .help("Show apps or all processes")
+            .accessibilityLabel(tr("History options"))
+            .help(tr("Show apps or all processes"))
         }
-        .taskSearch(text: $query, prompt: "Search by app or process name")
+        .taskSearch(text: $query, prompt: tr("Search by app or process name"))
     }
 
     private var usageSummary: some View {
         VStack(alignment: .leading, spacing: 3) {
-            let date = store.since.formatted(date: .numeric, time: .omitted)
-            let scope = store.scope == .apps ? "apps" : "all processes"
-            Text("Resource usage for \(scope) since \(date), recorded while Task Manager is running.")
-            Button("Delete usage history") { confirmDelete = true }
+            let date = store.since.formatted(.dateTime.year().month(.twoDigits).day(.twoDigits).locale(AppPrefs.shared.strings.locale))
+            let scope = store.scope == .apps ? tr("apps") : tr("all processes")
+            Text(tr("Resource usage for %@ since %@, recorded while Task Manager is running.", scope, date))
+            Button(tr("Delete usage history")) { confirmDelete = true }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color(light: 0x0067c0, dark: 0x60cdff))
-                .confirmationDialog("Delete usage history?", isPresented: $confirmDelete) {
-                    Button("Delete", role: .destructive) {
+                .confirmationDialog(tr("Delete usage history?"), isPresented: $confirmDelete) {
+                    Button(tr("Delete"), role: .destructive) {
                         selection = nil
                         store.deleteHistory()
                     }
+                    Button(tr("Cancel"), role: .cancel) {}
                 } message: {
-                    Text("Task Manager will forget what every app has used so far and start counting again from now.")
+                    Text(tr("Task Manager will forget what every app has used so far and start counting again from now."))
                 }
         }
         .font(.system(size: 13))
@@ -86,11 +87,11 @@ struct AppHistoryPage: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            headerCell("Name", key: .name, width: HistoryColumn.name)
-            headerCell("CPU time", key: .cpuTime, width: HistoryColumn.cpuTime)
-            headerCell("Network", key: .network, width: HistoryColumn.network)
-            headerCell("Disk written", key: .diskWritten, width: HistoryColumn.disk)
-            headerCell("Energy impact", key: .energy, width: HistoryColumn.energy)
+            headerCell(tr("Name"), key: .name, width: HistoryColumn.name)
+            headerCell(tr("CPU time"), key: .cpuTime, width: HistoryColumn.cpuTime)
+            headerCell(tr("Network"), key: .network, width: HistoryColumn.network)
+            headerCell(tr("Disk written"), key: .diskWritten, width: HistoryColumn.disk)
+            headerCell(tr("Energy impact"), key: .energy, width: HistoryColumn.energy)
             Spacer(minLength: 0)
         }
     }
@@ -133,7 +134,7 @@ struct AppHistoryPage: View {
                          tier: Heat.tier(usage.networkBytes / 1e6, Heat.transferMB))
             ResourceCell(text: Self.size(usage.diskWrittenBytes), width: HistoryColumn.disk,
                          tier: Heat.tier(usage.diskWrittenBytes / 1e6, Heat.transferMB))
-            ResourceCell(text: ProcessFormat.energyLabels[level], width: HistoryColumn.energy, tier: level)
+            ResourceCell(text: tr(ProcessFormat.energyLabels[level]), width: HistoryColumn.energy, tier: level)
             Spacer(minLength: 0)
         }
         .font(.system(size: 13))

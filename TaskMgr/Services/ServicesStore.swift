@@ -15,7 +15,7 @@ enum ServiceDomainFilter: Hashable {
     case all, system, user
     var title: String {
         switch self {
-        case .all: "All"
+        case .all: tr("All")
         case .system: "system"
         case .user: "gui/\(getuid())"
         }
@@ -43,10 +43,15 @@ final class ServicesStore {
 
     func perform(_ action: ServiceScanner.Action) async {
         guard let service = selected else { return }
-        let error = await Task.detached { ServiceScanner.perform(action, on: service) }.value
+        let strings = AppPrefs.shared.strings
+        let error = await Task.detached { ServiceScanner.perform(action, on: service, strings: strings) }.value
         if let error {
-            let verb = switch action { case .start: "start"; case .stop: "stop"; case .restart: "restart" }
-            ProcessActions.showError("Couldn’t \(verb) \(service.label)", error)
+            let title = switch action {
+            case .start: tr("Couldn’t start %@", service.label)
+            case .stop: tr("Couldn’t stop %@", service.label)
+            case .restart: tr("Couldn’t restart %@", service.label)
+            }
+            ProcessActions.showError(title, error)
         }
         await refresh()
     }

@@ -8,12 +8,13 @@
 import SwiftUI
 import AppKit
 import Observation
+import TaskMgrCore
 
 /// How often Task Manager samples.
 enum RefreshSpeed: String, CaseIterable, Identifiable {
     case high, normal, low, paused
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String { tr(rawValue.capitalized) }
     /// Seconds between samples, or `nil` while paused.
     var seconds: Double? {
         switch self {
@@ -28,7 +29,7 @@ enum RefreshSpeed: String, CaseIterable, Identifiable {
 enum ThemeChoice: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
-    var title: String { self == .system ? "Match system" : rawValue.capitalized }
+    var title: String { self == .system ? tr("Match system") : tr(rawValue.capitalized) }
 }
 
 /// Processes-table columns the user can hide. Name, Status, CPU and Memory always show.
@@ -37,10 +38,10 @@ enum OptionalColumn: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .disk: "Disk"
-        case .network: "Network"
+        case .disk: tr("Disk")
+        case .network: tr("Network")
         case .gpu: "GPU"
-        case .energy: "Energy impact"
+        case .energy: tr("Energy impact")
         }
     }
 }
@@ -49,6 +50,18 @@ enum OptionalColumn: String, CaseIterable, Identifiable {
 final class AppPrefs {
     static let shared = AppPrefs()
     private let defaults = UserDefaults.standard
+
+    var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: "appLanguage")
+            strings = AppStrings(language)
+        }
+    }
+    private(set) var strings: AppStrings
+
+    func systemLanguageDidChange() {
+        if language == .system { strings = AppStrings(.system) }
+    }
 
     var startPage: Page { didSet { defaults.set(startPage.rawValue, forKey: "startPage") } }
     var floatAbove: Bool { didSet { defaults.set(floatAbove, forKey: "floatAbove"); applyWindowLevel() } }
@@ -64,6 +77,9 @@ final class AppPrefs {
 
     private init() {
         let d = UserDefaults.standard
+        let choice = AppLanguage(rawValue: d.string(forKey: "appLanguage") ?? "") ?? .system
+        language = choice
+        strings = AppStrings(choice)
         startPage = Page(rawValue: d.string(forKey: "startPage") ?? "") ?? .processes
         floatAbove = d.bool(forKey: "floatAbove")
         showInDock = d.object(forKey: "showInDock") as? Bool ?? true

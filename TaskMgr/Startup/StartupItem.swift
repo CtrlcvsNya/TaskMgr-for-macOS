@@ -21,6 +21,7 @@ nonisolated struct StartupItem: Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let developer: String
+    @MainActor var displayDeveloper: String { developer == "Unknown" ? tr("Unknown") : developer }
     let kind: StartupKind
     /// Whether it will start at the next login. Always `true` for login items.
     var isEnabled: Bool

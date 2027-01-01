@@ -1,0 +1,4 @@
+"CFBundleName" = "任务管理器";
+"CFBundleDisplayName" = "任务管理器";
+"NSHumanReadableCopyright" = "由 Ctrlcvs 维护 · MIT 许可证";
+"NSAppleEventsUsageDescription" = "任务管理器需要通过“系统事件”读取登录项，以便在“启动应用”页中显示这些项目。";

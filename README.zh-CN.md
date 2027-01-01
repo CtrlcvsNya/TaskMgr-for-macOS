@@ -4,13 +4,15 @@
 
 TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任务管理器。你可以按资源占用找出繁忙的应用，查看每个逻辑处理器的负载，或跟踪磁盘和网络活动。
 
-**macOS 14 及以上** · 支持 Apple 芯片和 Intel · SwiftUI · 应用界面为英文
+**macOS 14 及以上** · 支持 Apple 芯片和 Intel · SwiftUI · 简体中文、繁體中文、English
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/performance-dark.png"><img src="docs/screenshots/performance-light.png" alt="TaskMgr 的 CPU 逐核图表和硬件概览"></picture>
 
 ## 安装
 
 从 [GitHub Releases](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases) 下载 `TaskMgr-<版本号>-Universal.dmg`，打开后将 `TaskMgr.app` 拖入“应用程序”。安装包使用临时签名，未经 Apple 公证，macOS 可能会阻止首次启动。也可以[从源码构建](#从源码构建)。
+
+TaskMgr 默认跟随系统语言。系统语言不受支持时，界面显示英文。在 **设置 → 外观 → 语言**（**Settings → Appearance → Language**）中切换后立即生效，重启后仍保留选择。点击设置页底部的 **GitHub 项目** 可打开[项目仓库](https://github.com/CtrlcvsNya/TaskMgr-for-macOS)。
 
 ## 常用功能
 
@@ -29,7 +31,7 @@ TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任�
 | 网络 | 收发速率自动切换 bps、Kbps、Mbps、Gbps 和 Tbps。 |
 | GPU | 展示型号、可用的引擎计数器和显存用量。温度取受支持设备上 GPU 传感器的最高有效读数。已分配和使用中的内存有重叠。 |
 
-**逐进程网络统计** 在前台「进程」或「用户」页显示网络列时每 2 秒更新一次，低速模式下每 4 秒更新一次，其他情况下每 8 秒更新一次。两次采样间已结束的短连接可能无法计入。关闭 **Settings → Network → Monitor per-process network usage** 可停止逐进程统计和网络历史记录，性能页曲线及整机总网速仍正常更新。
+**逐进程网络统计** 在前台「进程」或「用户」页显示网络列时每 2 秒更新一次，低速模式下每 4 秒更新一次，其他情况下每 8 秒更新一次。两次采样间已结束的短连接可能无法计入。关闭 **设置 → 网络 → 监视每个进程的网络使用情况** 可停止逐进程统计和网络历史记录，性能页曲线及整机总网速仍正常更新。
 
 ### 界面预览
 
@@ -54,7 +56,7 @@ TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任�
 
 TaskMgr 在应用沙盒外运行，以读取进程信息。macOS 会限制部分进程的访问权限。查看登录项时，系统可能请求授权通过「系统事件」读取信息。部分服务操作需要管理员授权。
 
-应用历史记录保存在 `~/Library/Application Support/TaskMgr/app-history.json`，可在「应用历史记录」页点击 **Delete usage history** 清除。使用 **Search online** 会在浏览器中搜索所选名称。CPU 频率、GPU 温度和部分驱动指标依赖未公开的系统接口，某些设备上可能无法显示。
+应用历史记录保存在 `~/Library/Application Support/TaskMgr/app-history.json`，可在「应用历史记录」页点击 **删除使用情况历史记录** 清除。使用 **联机搜索** 会在浏览器中搜索所选名称。CPU 频率、GPU 温度和部分驱动指标依赖未公开的系统接口，某些设备上可能无法显示。
 
 ## 从源码构建
 

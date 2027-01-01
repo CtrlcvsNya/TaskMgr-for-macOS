@@ -19,14 +19,14 @@ struct GPUDetail: View {
         var detail: String {
             switch self {
             case .utilization: PerformanceDevice.gpu.activityDescription
-            case .renderer: "How busy the GPU is shading pixels and rendering images."
-            case .tiler: "How busy the GPU is sorting geometry into screen tiles for rendering."
+            case .renderer: tr("How busy the GPU is shading pixels and rendering images.")
+            case .tiler: tr("How busy the GPU is sorting geometry into screen tiles for rendering.")
             }
         }
     }
 
-    private let allocatedHelp = "System memory reserved by the GPU driver, including unused allocations."
-    private let sharedHelp = "System memory the GPU is currently using."
+    private var allocatedHelp: String { tr("System memory reserved by the GPU driver, including unused allocations.") }
+    private var sharedHelp: String { tr("System memory the GPU is currently using.") }
 
     @State private var left: Engine = .renderer
     @State private var right: Engine = .tiler
@@ -36,7 +36,7 @@ struct GPUDetail: View {
     }
 
     var body: some View {
-        PerformanceDetail(title: store.gpuTitle, subtitle: store.gpuInfo.name, stats: stats, facts: facts) {
+        PerformanceDetail(title: store.gpuTitle, subtitle: store.gpuName, stats: stats, facts: facts) {
             VStack(spacing: 10) {
                 let engines = available
                 if !engines.isEmpty {
@@ -50,13 +50,13 @@ struct GPUDetail: View {
                     }
                 }
                 if let bytes = store.gpuStats?.allocatedMemory {
-                    memoryGraph("Allocated GPU memory", store.gpuAllocated, bytes: bytes, detail: allocatedHelp)
+                    memoryGraph(tr("Allocated GPU memory"), store.gpuAllocated, bytes: bytes, detail: allocatedHelp)
                 }
                 if let bytes = store.gpuStats?.memoryInUse {
-                    memoryGraph("Shared GPU memory usage", store.gpuMemory, bytes: bytes, detail: sharedHelp)
+                    memoryGraph(tr("Shared GPU memory usage"), store.gpuMemory, bytes: bytes, detail: sharedHelp)
                 }
                 if engines.isEmpty && store.gpuStats?.allocatedMemory == nil && store.gpuStats?.memoryInUse == nil {
-                    ContentUnavailableView("GPU activity unavailable", systemImage: "chart.xyaxis.line")
+                    ContentUnavailableView(tr("GPU activity unavailable"), systemImage: "chart.xyaxis.line")
                 }
             }
         }
@@ -85,7 +85,7 @@ struct GPUDetail: View {
                 if available.count > 1 {
                     Menu {
                         ForEach(available, id: \.self) { option in
-                            Button(option.rawValue) {
+                            Button(tr(option.rawValue)) {
                                 if option == other { opposite.wrappedValue = engine }
                                 column.wrappedValue = option
                             }
@@ -93,14 +93,14 @@ struct GPUDetail: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "chevron.down").font(.system(size: 10))
-                            Text(engine.rawValue)
+                            Text(tr(engine.rawValue))
                         }
                     }
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .fixedSize()
                 } else {
-                    Text(engine.rawValue)
+                    Text(tr(engine.rawValue))
                 }
                 Spacer(minLength: 0)
                 Text(reading(engine).map(PerformanceFormat.percent) ?? "–")
@@ -109,7 +109,7 @@ struct GPUDetail: View {
             LiveGraph(series: [GraphSeries(values: history(engine).values, device: .gpu)], maxValue: 100)
                 .frame(minHeight: 54)
         }
-        .performanceTip(engine.rawValue, value: reading(engine).map(PerformanceFormat.percent), detail: engine.detail)
+        .performanceTip(tr(engine.rawValue), value: reading(engine).map(PerformanceFormat.percent), detail: engine.detail)
     }
 
     private func memoryGraph(_ title: String, _ samples: MetricHistory, bytes: UInt64, detail: String) -> some View {
@@ -121,18 +121,18 @@ struct GPUDetail: View {
     }
 
     private var stats: [[PerformanceStat]] {
-        var first = [PerformanceStat(label: "Utilization", value: store.gpuUtilization, detail: Engine.utilization.detail)]
+        var first = [PerformanceStat(label: tr("Utilization"), value: store.gpuUtilization, detail: Engine.utilization.detail)]
         if let bytes = store.gpuStats?.allocatedMemory {
-            first.append(PerformanceStat(label: "Allocated memory", value: PerformanceFormat.gigabytes(bytes), detail: allocatedHelp))
+            first.append(PerformanceStat(label: tr("Allocated memory"), value: PerformanceFormat.gigabytes(bytes), detail: allocatedHelp))
         }
         var second: [PerformanceStat] = []
         if let used = store.gpuStats?.memoryInUse {
-            second.append(PerformanceStat(label: "Shared GPU memory",
+            second.append(PerformanceStat(label: tr("Shared GPU memory"),
                                           value: PerformanceFormat.usage(used, of: store.hardware.memoryBytes),
                                           detail: sharedHelp))
         }
         if let temperature = store.gpuTemperature {
-            second.append(PerformanceStat(label: "Temperature", value: temperature, detail: "GPU temperature reported by the hardware sensors."))
+            second.append(PerformanceStat(label: tr("Temperature"), value: temperature, detail: tr("GPU temperature reported by the hardware sensors.")))
         }
         return second.isEmpty ? [first] : [first, second]
     }
@@ -140,11 +140,11 @@ struct GPUDetail: View {
     private var facts: [PerformanceFact] {
         let info = store.gpuInfo
         var facts: [PerformanceFact] = []
-        if let version = info.driverVersion { facts.append(PerformanceFact(label: "Driver version", value: version)) }
-        facts.append(PerformanceFact(label: "Metal support", value: info.metalSupport))
-        if let cores = info.coreCount { facts.append(PerformanceFact(label: "Cores", value: "\(cores)")) }
-        facts.append(PerformanceFact(label: "Memory type", value: info.unifiedMemory ? "Unified" : "Dedicated"))
-        if let display = NSScreen.main?.localizedName { facts.append(PerformanceFact(label: "Display", value: display)) }
+        if let version = info.driverVersion { facts.append(PerformanceFact(label: tr("Driver version"), value: version)) }
+        facts.append(PerformanceFact(label: tr("Metal support"), value: tr(info.metalSupport)))
+        if let cores = info.coreCount { facts.append(PerformanceFact(label: tr("Cores"), value: "\(cores)")) }
+        facts.append(PerformanceFact(label: tr("Memory type"), value: info.unifiedMemory ? tr("Unified") : tr("Dedicated")))
+        if let display = NSScreen.main?.localizedName { facts.append(PerformanceFact(label: tr("Display"), value: display)) }
         return facts
     }
 }

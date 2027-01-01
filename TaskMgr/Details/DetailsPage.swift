@@ -33,8 +33,8 @@ private struct DetailRow: Identifiable {
     var description: String {
         switch category {
         case .apps: groupName
-        case .macOS: "macOS process"
-        case .background: "Background process"
+        case .macOS: tr("macOS process")
+        case .background: tr("Background process")
         }
     }
 }
@@ -71,18 +71,18 @@ struct DetailsPage: View {
                 }
             }
         }
-        .taskCommandBar(.details, subtitle: "\(rows.count) processes") {
+        .taskCommandBar(.details, subtitle: tr("%@ processes", String(rows.count))) {
             let target = selectedTarget()
             Button { if let target { ProcessActions.confirmEnd(target) } } label: {
-                Label { Text("End task") } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
+                Label { Text(tr("End task")) } icon: { Image(systemName: "xmark.octagon").foregroundStyle(.red) }
             }
             .disabled(target == nil)
             Button { if let target { store.toggleEfficiency(target) } } label: {
-                Label { Text("Efficiency mode") } icon: { Image(systemName: "leaf").foregroundStyle(.green) }
+                Label { Text(tr("Efficiency mode")) } icon: { Image(systemName: "leaf").foregroundStyle(.green) }
             }
             .disabled(target == nil)
         }
-        .taskSearch(text: $query, prompt: "Search by name, user or PID")
+        .taskSearch(text: $query, prompt: tr("Search by name, user or PID"))
         .onAppear {
             if let pid = focusPid { selection = pid; focusPid = nil }
         }
@@ -92,14 +92,14 @@ struct DetailsPage: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            cell("Name", .name, nil, .leading, 16, minWidth: DetailColumn.nameMin)
+            cell(tr("Name"), .name, nil, .leading, 16, minWidth: DetailColumn.nameMin)
             cell("PID", .pid, DetailColumn.pid, .trailing)
-            cell("Status", .status, DetailColumn.status, .leading, 8)
-            cell("User name", .user, DetailColumn.user, .leading, 8)
+            cell(tr("Status"), .status, DetailColumn.status, .leading, 8)
+            cell(tr("User name"), .user, DetailColumn.user, .leading, 8)
             cell("CPU", .cpu, DetailColumn.cpu, .trailing)
-            cell("Memory", .memory, DetailColumn.memory, .trailing)
-            cell("Architecture", .arch, DetailColumn.arch, .leading, 8)
-            cell("Description", nil, nil, .leading, 8, minWidth: DetailColumn.descriptionMin)
+            cell(tr("Memory"), .memory, DetailColumn.memory, .trailing)
+            cell(tr("Architecture"), .arch, DetailColumn.arch, .leading, 8)
+            cell(tr("Description"), nil, nil, .leading, 8, minWidth: DetailColumn.descriptionMin)
         }
         .frame(height: DetailColumn.headerHeight)
     }
@@ -172,8 +172,8 @@ struct DetailsPage: View {
                 let uid = ProcessOwners.uid(for: process.pid)
                 rows.append(DetailRow(process: process, category: group.category, groupName: group.name, iconPath: group.iconPath,
                                       userName: Self.userName(uid),
-                                      status: store.unresponsive.contains(process.pid) ? "Not responding"
-                                          : store.efficiency.contains(process.pid) ? "Efficiency" : "Running"))
+                                      status: store.unresponsive.contains(process.pid) ? tr("Not responding")
+                                          : store.efficiency.contains(process.pid) ? tr("Efficiency") : tr("Running")))
             }
         }
         let text = query.trimmingCharacters(in: .whitespaces)
