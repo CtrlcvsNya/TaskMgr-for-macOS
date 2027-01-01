@@ -13,6 +13,7 @@ struct SettingsPage: View {
     let history: AppHistoryStore
     @State private var prefs = AppPrefs.shared
     @State private var showColumns = false
+    private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
     var body: some View {
         Form {
@@ -75,13 +76,17 @@ struct SettingsPage: View {
                 }
             } header: {
                 Text(tr("Other options"))
+            }
+
+            Section {
+                if let version { UpdateCheckRow(version: version) }
             } footer: {
                 VStack(spacing: 3) {
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                    if let version {
                         Text(tr("Version %@", version))
                     }
                     Text(tr("Maintained by Ctrlcvs · MIT License"))
-                    Link(destination: URL(string: "https://github.com/CtrlcvsNya/TaskMgr-for-macOS")!) {
+                    Link(destination: ReleaseCheck.repositoryURL) {
                         HStack(spacing: 3) {
                             Text(tr("GitHub project"))
                             Image(systemName: "arrow.up.right").imageScale(.small)
@@ -90,7 +95,7 @@ struct SettingsPage: View {
                         .foregroundStyle(Color(light: 0x0067c0, dark: 0x60cdff))
                     }
                     .buttonStyle(.plain)
-                    .help("github.com/CtrlcvsNya/TaskMgr-for-macOS")
+                    .help(ReleaseCheck.repositoryURL.absoluteString)
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)

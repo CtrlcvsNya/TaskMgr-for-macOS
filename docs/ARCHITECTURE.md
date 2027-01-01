@@ -1,4 +1,4 @@
-# TaskMgr technical notes
+# TaskMgr for macOS technical notes
 
 How TaskMgr is built, where its numbers come from and what it can't do. For an overview and screenshots, see the [README](../README.md).
 
@@ -211,3 +211,4 @@ Preferences live in `AppPrefs` (UserDefaults, observable) and take effect immedi
 - **Language** defaults to the system language. `AppLanguage` resolves the preferred language to `en`, `zh-Hans` or `zh-Hant`. The `appLanguage` preference stores the choice, including `system`, so following the system survives a restart. `AppStrings` reads the selected `.lproj` bundle. Keep the same keys and format arguments in all three `Localizable.strings` files. Translate display text with `tr` and keep stored identifiers and sampled data stable.
 - **Theme**: match system, light or dark.
 - **Other options**: full or short user names (Users and Details), App history scope (apps or all processes), confirm before ending a task, and which optional Processes columns (Disk, Network, GPU, Energy impact) are shown.
+- **Check for updates** sends a single user-initiated `HEAD` request to the repository’s [latest release link](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases). `ReleaseCheck` follows the redirect and compares the numeric tag with `CFBundleShortVersionString` locally. Both `1.2.3` and `v1.2.3` are supported. Only release links under the configured repository are accepted. The user opens the release page to download the installer.

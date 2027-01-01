@@ -20,8 +20,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.ctrlcvsnya.TaskMgr
         PRODUCT_NAME: TaskMgr
         INFOPLIST_KEY_CFBundleDisplayName: TaskMgr
-        CURRENT_PROJECT_VERSION: 7
-        MARKETING_VERSION: 1.0.6
+        CURRENT_PROJECT_VERSION: 8
+        MARKETING_VERSION: 1.0.7
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSAppleEventsUsageDescription: "Task Manager asks System Events for your list of login items so it can show them on the Startup apps page."
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities

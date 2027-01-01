@@ -40,7 +40,7 @@ struct TaskMgrApp: App {
         .defaultSize(width: 1100, height: 700)
         .windowToolbarStyle(.unifiedCompact)
 
-        MenuBarExtra("Task Manager", systemImage: "gauge.with.dots.needle.33percent",
+        MenuBarExtra(tr("Task Manager"), systemImage: "gauge.with.dots.needle.33percent",
                      isInserted: Binding(get: { prefs.menuBarVisible }, set: { _ in })) {
             MenuBarContent().environment(\.locale, prefs.strings.locale)
         }

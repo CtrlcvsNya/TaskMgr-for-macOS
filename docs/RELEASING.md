@@ -6,7 +6,7 @@ The [CI workflow](../.github/workflows/ci.yml) tests TaskMgrCore and builds the 
 
 1. Set the same `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in [project.yml](../project.yml) and [project.xcproj](../TaskMgr.xcodeproj/project.xcproj). Use three numeric components for the marketing version.
 2. Run the tests and make a local package. Check both appearances, performance graphs, process search and startup permissions on a Mac. Keep private data out of screenshots.
-3. Use a tag matching the marketing version, such as `v1.0.6` for `1.0.6`. The packaging script rejects mismatched tags.
+3. Use a tag matching the marketing version, such as `v1.0.7` for `1.0.7`. The packaging script rejects mismatched tags.
 
 ## Local build
 
@@ -31,7 +31,7 @@ The [packaging script](../scripts/package-release.sh) checks both architectures 
 The script writes a DMG, a ZIP of the app and a SHA-256 file for each under `build/release/`. To verify a downloaded DMG, put it and its matching checksum in the same folder and run the following command there, substituting the release version.
 
 ```sh
-shasum -a 256 -c TaskMgr-1.0.4-Universal.dmg.sha256
+shasum -a 256 -c TaskMgr-1.0.7-Universal.dmg.sha256
 ```
 
 ## Repository contents
@@ -39,3 +39,5 @@ shasum -a 256 -c TaskMgr-1.0.4-Universal.dmg.sha256
 Keep build products, signing material, generated Xcode projects and personal settings out of the source tree committed to Git. The tracked `TaskMgr.xcodeproj` and `project.yml` are the two build configurations. The generated `TaskMgrCI.xcodeproj` is disposable.
 
 TaskMgr uses the bundle identifier `com.ctrlcvsnya.TaskMgr` and stores usage history in `~/Library/Application Support/TaskMgr`.
+
+The update checker uses [TaskMgr for macOS releases](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases/latest).

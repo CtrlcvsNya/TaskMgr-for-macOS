@@ -325,6 +325,16 @@
 "Version %@" = "Version %@";
 "Maintained by Ctrlcvs · MIT License" = "Maintained by Ctrlcvs · MIT License";
 "GitHub project" = "GitHub project";
+"App updates" = "App updates";
+"Check for updates" = "Check for updates";
+"Check GitHub Releases for a new version of Task Manager." = "Check GitHub Releases for a new version of Task Manager.";
+"Checking for updates…" = "Checking for updates…";
+"Task Manager is up to date." = "Task Manager is up to date.";
+"Your version is newer than the latest release (%@)." = "Your version is newer than the latest release (%@).";
+"Task Manager %@ is available." = "Task Manager %@ is available.";
+"View release" = "View release";
+"Couldn’t check for updates. Check your connection or try again later." = "Couldn’t check for updates. Check your connection or try again later.";
+"Retry" = "Retry";
 "Choose the columns shown on the Processes page. Name, Status, CPU and Memory always show." = "Choose the columns shown on the Processes page. Name, Status, CPU and Memory always show.";
 "Match system" = "Match system";
 "Light" = "Light";

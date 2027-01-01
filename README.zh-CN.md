@@ -2,7 +2,7 @@
 
 [English](README.md) · [技术说明](docs/ARCHITECTURE.md) · 由 **Ctrlcvs** 维护 · [MIT 许可证](LICENSE)
 
-TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任务管理器。你可以按资源占用找出繁忙的应用，查看每个逻辑处理器的负载，或跟踪磁盘和网络活动。
+TaskMgr for macOS 是一款原生 macOS 任务管理器，界面布局参考 Windows 任务管理器。你可以按资源占用找出繁忙的应用，查看每个逻辑处理器的负载，或跟踪磁盘和网络活动。
 
 **macOS 14 及以上** · 支持 Apple 芯片和 Intel · SwiftUI · 简体中文、繁體中文、English
 
@@ -13,6 +13,8 @@ TaskMgr 是一款原生 macOS 任务管理器，界面布局参考 Windows 任�
 从 [GitHub Releases](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases) 下载 `TaskMgr-<版本号>-Universal.dmg`，打开后将 `TaskMgr.app` 拖入“应用程序”。安装包使用临时签名，未经 Apple 公证，macOS 可能会阻止首次启动。也可以[从源码构建](#从源码构建)。
 
 TaskMgr 默认跟随系统语言。系统语言不受支持时，界面显示英文。在 **设置 → 外观 → 语言**（**Settings → Appearance → Language**）中切换后立即生效，重启后仍保留选择。点击设置页底部的 **GitHub 项目** 可打开[项目仓库](https://github.com/CtrlcvsNya/TaskMgr-for-macOS)。
+
+点击 **设置** 底部的 **检查更新**，即可将当前版本与 [GitHub 上的最新正式版](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases/latest) 进行比较。仅在点击时联网检查。发现新版本后，点击 **查看发布页** 可阅读更新说明并下载 DMG，安装需手动完成。
 
 ## 常用功能
 

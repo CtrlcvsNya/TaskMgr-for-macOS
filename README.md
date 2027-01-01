@@ -14,6 +14,8 @@ Download `TaskMgr-<version>-Universal.dmg` from [GitHub Releases](https://github
 
 TaskMgr follows the system language by default and uses English for unsupported languages. Go to **Settings → Appearance → Language** to switch immediately. The choice is saved. The **GitHub project** link at the bottom of Settings opens [this repository](https://github.com/CtrlcvsNya/TaskMgr-for-macOS).
 
+Choose **Check for updates** at the bottom of **Settings** to compare your version with the [latest GitHub release](https://github.com/CtrlcvsNya/TaskMgr-for-macOS/releases/latest). Checks run only when requested. If an update is available, select **View release** to read the notes and download the DMG. Installation is manual.
+
 ## Explore the app
 
 - **Processes** groups apps with their helpers. Press **⌘F** to search by name, publisher or PID. Sort by resource use, sample a process or enable Efficiency mode. **Details** lists each process separately.

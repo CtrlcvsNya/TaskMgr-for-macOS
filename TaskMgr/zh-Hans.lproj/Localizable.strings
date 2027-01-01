@@ -60,7 +60,7 @@
 "Signed in" = "已登录";
 "Switch user…" = "切换用户…";
 "Couldn’t switch user" = "无法切换用户";
-"This version of macOS doesn’t include the tool Task Manager uses. Use the user menu in Control Center instead." = "此版本的 macOS 不支持从任务管理器切换用户。请使用控制中心的用户菜单。";
+"This version of macOS doesn’t include the tool Task Manager uses. Use the user menu in Control Center instead." = "此版本的 macOS 不支持从任务管理器 切换用户。请使用控制中心的用户菜单。";
 
 /* Commands, dialogs and process information */
 "End task" = "结束任务";
@@ -325,6 +325,16 @@
 "Version %@" = "版本 %@";
 "Maintained by Ctrlcvs · MIT License" = "由 Ctrlcvs 维护 · MIT 许可证";
 "GitHub project" = "GitHub 项目";
+"App updates" = "应用更新";
+"Check for updates" = "检查更新";
+"Check GitHub Releases for a new version of Task Manager." = "从 GitHub Releases 检查任务管理器是否有新版本。";
+"Checking for updates…" = "正在检查更新…";
+"Task Manager is up to date." = "任务管理器已是最新版本。";
+"Your version is newer than the latest release (%@)." = "当前版本高于 GitHub 上的最新版本 (%@)。";
+"Task Manager %@ is available." = "任务管理器 %@ 现已可用。";
+"View release" = "查看发布页";
+"Couldn’t check for updates. Check your connection or try again later." = "无法检查更新。请检查网络连接或稍后重试。";
+"Retry" = "重试";
 "Choose the columns shown on the Processes page. Name, Status, CPU and Memory always show." = "选择要在“进程”页上显示的列。名称、状态、CPU 和内存列始终显示。";
 "Match system" = "使用系统设置";
 "Light" = "浅色";
